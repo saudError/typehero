@@ -28,6 +28,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://chikutype.com/#website","name":"Chiku Type","alternateName":["ChikuType","Chiku Typing","chikutype.com"],"url":"https://chikutype.com/","publisher":{"@id":"https://chikutype.com/#org"}},{"@type":"Organization","@id":"https://chikutype.com/#org","name":"Chiku Type","legalName":"Xorinta Global","alternateName":["ChikuType","Chiku Typing"],"url":"https://chikutype.com/","address":{"@type":"PostalAddress","streetAddress":"First Floor, Ashfaque Complex, Kolashi","addressLocality":"Katihar","addressRegion":"Bihar","postalCode":"854106","addressCountry":"IN"}},{"@type":"WebApplication","name":"Chiku Type","url":"https://chikutype.com/","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"description":"Free typing test, Hindi typing practice (Kruti Dev, Remington Gail, Mangal), lessons, games and leaderboards."}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8146751589764271"
      crossorigin="anonymous"></script>
+<meta name="google-adsense-account" content="ca-pub-8146751589764271">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Chiku Type - Free Typing Test &amp; Hindi Typing Practice">
@@ -1849,6 +1850,118 @@ $('#lBack').onclick=()=>Lesson.list();
 let GH=store.get('gamehs',{});
 let saveGH=(k,v)=>{if(v>(GH[k]||0)){GH[k]=v;store.set('gamehs',GH);return true}return false};
 const GWORDS=EN.filter(w=>w.length>=3&&w.length<=8);
+/* ===== Game + quote content: sentences, stories, essays, news headlines, and a huge no-repeat quote bank ===== */
+const GC=(()=>{
+  const R=a=>a[rnd(a.length)],cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+  const strip=s=>s.toLowerCase().replace(/[^a-z0-9 ]+/g,'').replace(/\s+/g,' ').trim();
+  const NAMES=['Ravi','Priya','Amit','Sunita','Imran','Neha','Rahul','Pooja','Ayesha','Vikas','Anita','Karan','Zoya','Deepak','Meena','Arjun','Farha','Manoj','Kavita','Sameer'];
+  /* ---- news headlines ---- */
+  const ORG=['The government','The state board','The railway department','The city council','The school board','The health ministry','The district office','The education department','The college union','The transport authority','The post office','A local club'];
+  const THING=['a free typing course','new computer labs','a digital skills drive','a clean water project','an online exam portal','a road safety campaign','a tree planting drive','free health camps','a new bus service','a reading programme','solar street lights','a big job fair','a science fair','a city cleanliness drive','a free coaching scheme'];
+  const GROUP=['young students','small farmers','job seekers','village schools','senior citizens','local traders','women workers','college graduates','school teachers','daily commuters'];
+  const CITY=['Patna','Katihar','Bihar','Delhi','Mumbai','Kolkata','Jaipur','Lucknow','Ranchi','Pune','Bhopal','Chennai'];
+  const TIMEW=['week','month','session','year'];
+  const EVT=['new library members','new job openings','school admissions','free health checkups','tree plantings','online class sign ups'];
+  function news(){
+    const o=R(ORG),th=R(THING),g=R(GROUP),p=R(CITY),tm=R(TIMEW);
+    switch(rnd(6)){
+      case 0:return `${o} announces ${th} for ${g}`;
+      case 1:return `${p}: ${th} to begin next ${tm}`;
+      case 2:return `${cap(g)} in ${p} get ${th}`;
+      case 3:return `${o} launches ${th} in ${p}`;
+      case 4:return `${p} records ${12+rnd(940)} ${R(EVT)} this ${tm}`;
+      default:return `${o} says ${th} will help ${g}`}
+  }
+  /* ---- stories ---- */
+  const OPEN=["{N} woke up early and walked to the river before the sun was fully up.","It was a bright Sunday morning when {N} decided to visit the old library.","{N} packed a small bag and set out for the market with a list of things to buy.","After a long week of study, {N} took a slow walk through the park.","The rain had just stopped when {N} stepped out of the house.","{N} had waited all year for the village fair to begin.","On a quiet evening, {N} sat by the window with a cup of tea.","{N} reached the station early and found a seat near the door.","A cool wind was blowing when {N} began the walk to school.","{N} opened the old diary and started to read the first page.","Just before sunrise, {N} climbed the hill behind the house.","{N} joined the typing class on the first day of the new month."];
+  const EV=["On the way, {N} noticed a small bird singing on the old wall.","A kind shopkeeper gave {N} a glass of cold water and a warm smile.","{N} helped a stranger carry two heavy bags to the bus stop.","The streets were busy, but {N} walked slowly and enjoyed every sound.","An old man at the corner told {N} a short story about his village.","{N} stopped to watch the children playing cricket in the lane.","A friendly dog followed {N} for a while and then ran back home.","{N} bought some fresh fruit and a notebook for the coming week.","The teacher praised {N} for finishing the lesson with great care.","{N} read a few pages and made a list of new words to learn.","A small shop was selling hot snacks, and the smell filled the whole lane.","{N} met a classmate and they talked about the exam for a few minutes.","The sun grew warmer, and {N} found a shady tree to rest under.","{N} took a photo of the sky because the clouds looked like cotton.","A young girl asked {N} for directions, and {N} showed her the way.","{N} practised typing for twenty minutes without looking at the keys.","The bell rang loudly, and everyone hurried back to their places.","{N} fixed a loose page in the book and put it back on the shelf.","The river was calm, and {N} sat quietly on the bank for a while.","{N} wrote a short note of thanks and left it on the table.","A cool breeze came through the window and the lamp flickered once.","{N} counted the coins carefully and paid for the tickets.","The garden smelled of fresh flowers, and {N} watered each plant slowly.","{N} listened to the radio while sorting the old papers.","A tea seller smiled at {N}, and the day felt a little lighter.","{N} tied the shoes tightly and began to walk faster.","The market was full of colours, and {N} wanted to remember them all.","{N} shared a sweet with the neighbours and wished them a good day.","With a steady hand, {N} finished the drawing and signed the corner.","{N} learned a new word from the notice board and wrote it down."];
+  const END=["By evening, {N} felt proud and went home with a quiet smile.","When the day was over, {N} was tired but very happy.","That night, {N} wrote a few lines in a diary and slept peacefully.","{N} promised to return the next day and do even better.","It had been a simple day, yet {N} remembered it for many years.","Back at home, {N} told the family everything and everyone laughed.","{N} understood that small moments can make a day special.","As the lamps came on, {N} felt thankful for the little joys of life.","{N} closed the door gently and thought about tomorrow with hope.","After dinner, {N} practised a little more and then went to bed early.","The day ended well, and {N} could not stop smiling.","{N} learned that patience and kindness make every journey easier."];
+  const fillN=(s,n)=>s.replace(/\{N\}/g,n);
+  function story(ne){const n=R(NAMES);return [R(OPEN),...shuffle(EV).slice(0,ne||2),R(END)].map(s=>fillN(s,n)).join(' ')}
+  /* ---- essays ---- */
+  const TOPIC=['education','discipline','clean water','tree planting','good health','honesty','teamwork','hard work','cleanliness','true friendship','music','farming','patience','saving money','road safety','punctuality','reading','kindness','exercise','self confidence'];
+  const EI=["{T} is one of the most important parts of daily life.","Everyone agrees that {t} deserves more of our attention.","In today's world, {t} matters more than ever before.","Many wise people have spoken about the value of {t}.","{T} may look small, but it shapes our future in many ways.","Let us think for a moment about why {t} is so valuable.","{T} is a quiet strength that every student should build.","There is hardly any field of life where {t} does not help."];
+  const EB=["People who truly value {t} usually find their lives calmer and better organised.","Schools, families and communities can all help children understand the value of {t}.","A small daily effort towards {t} brings a big change over many months.","Many problems in society can be reduced when we take {t} seriously.","Our elders often say that {t} is the foundation of a good life.","Without {t}, even the best plans slowly lose their strength.","To take {t} seriously, we should begin with small steps and stay patient.","Books, teachers and good friends can all guide us towards {t}.","Those who care about {t} rarely regret the time they spent.","The benefits of {t} are not always seen at once, but they last for a long time.","Both young and old can learn something new about {t} if they stay curious.","It takes courage and patience to make {t} a part of our routine."];
+  const EE=["In conclusion, {t} is a habit worth building today.","Let us therefore give {t} the place it truly deserves.","If we continue to value {t}, our future will be brighter.","Thus, {t} remains one of the best gifts we can give ourselves.","So we should begin right now and never leave {t} for tomorrow.","That is why {t} should always stay close to our hearts.","With honest effort, {t} can change the way we live.","Therefore, let every one of us respect {t} in daily life."];
+  function essay(nb){const t=R(TOPIC),f=x=>x.replace(/\{t\}/g,t).replace(/\{T\}/g,cap(t));return [R(EI),...shuffle(EB).slice(0,nb||2),R(EE)].map(f).join(' ')}
+  /* ---- short lines for the small ships in Star Typer ---- */
+  const SHORT=["the sun rises in the east","fresh tea tastes best in the rain","good habits start small","the train leaves at noon","she reads a book every night","a calm mind types clean","open the window and breathe","the market opens at nine","birds sing before sunrise","keep your wrists relaxed","the library is very quiet","we walked home together","practice makes progress","rain fell on the old roof","the road ends at the river","he waters the plants daily","a small step is still a step","the class begins at ten","fresh bread smells wonderful","the lamp lit the whole room","every day is a new chance","write the date at the top","the bus was full today","trust your fingers","good morning to everyone","the exam starts tomorrow","hard work pays off","stay calm and keep typing","a clean desk helps focus","tea and biscuits for all","the moon was very bright","read the line before you type","speed comes after accuracy","the village fair is on friday","sit straight and breathe","she smiled and waved goodbye","the shop closes at eight","we planted a mango tree","clouds covered the hill","time flies when you learn"];
+  const SHORT2=["the tea is hot and sweet","we reached the school early","please close the door softly","the garden looks lovely today","my brother plays the flute","clean words come from calm hands","the baby laughed at the kite","an honest word is enough","let us start the lesson now","the river flows past the town","the old bridge is still strong","she wrote her name neatly","a good friend always listens","the wind carried the leaves","he found his lost notebook","the festival begins tonight","small drops make a river","we shared lunch under the tree","the bus stops near the temple","a quiet room helps me study","our teacher smiles every morning","the shop sells fresh milk","slow and steady wins the race","bright stars filled the sky","the road was wet and shiny","she plays chess with her uncle","the farmer sells ripe mangoes","every page teaches something","the match starts after lunch","he keeps a diary at night"];
+  const SV=['reads a new book','walks to school','plays in the park','waters the garden','writes a letter','helps a friend','drinks hot tea','climbs the hill','paints a house','sings a song','opens the door','buys fresh fruit','visits the library','feeds the birds','cleans the room','cooks fresh rice','rides a bicycle','packs a small bag','watches the rain','learns a new word'];
+  const smallS=()=>`${R(NAMES)} ${R(SV)}`;
+  const ADJ=['red','quiet','old','bright','small','fresh','warm','cold','green','busy','tall','soft','slow','sweet'];
+  const NOUN=['river','market','garden','window','train','bridge','school','road','tree','lamp','book','hill','village','kite'];
+  const frag=()=>rnd(2)?`${R(ADJ)} ${R(NOUN)}`:`${R(ADJ)} ${R(NOUN)} near the ${R(NOUN)}`;
+  const cand=()=>{const r=rnd(10);
+    if(r<3)return news();
+    if(r<5)return fillN(R(EV),R(NAMES));
+    if(r<7)return R(EB).replace(/\{t\}/g,R(TOPIC));
+    if(r<8)return R(SHORT.concat(SHORT2));
+    return smallS()};
+  /* one phrase between mn and mx characters; strip=true gives lowercase letters and digits only (for the shooter game) */
+  function fit(mn,mx,st){
+    let best=null,bd=1e9;
+    for(let i=0;i<90;i++){let c=cand();if(st)c=strip(c);const L=c.length;
+      if(L>=mn&&L<=mx)return c;
+      const d=L<mn?mn-L:L-mx;if(d<bd){bd=d;best=c}}
+    if(best.length>mx){best=best.slice(0,mx+1);const k=best.lastIndexOf(' ');best=(k>2?best.slice(0,k):best.slice(0,mx)).replace(/[ ,:;]+$/,'')}
+    return best}
+  function passage(kind){kind=kind||R(['story','essay','news']);
+    if(kind==='story')return story(2);
+    if(kind==='essay')return essay(2);
+    return [news(),news(),news(),news()].map(x=>x+'.').join(' ')}
+  /* ---- quotes: no repeats until the whole bank has been shown ---- */
+  const gcd=(a,b)=>b?gcd(b,a%b):a;
+  function seq(key,N){
+    let s=store.get('seq:'+key,null);
+    if(!s||s.N!==N||s.i>=N){let st=1+rnd(N-1);while(gcd(st,N)!==1)st=1+rnd(N-1);s={N,a:rnd(N),st,i:0}}
+    const idx=(s.a+s.i*s.st)%N;s.i++;store.set('seq:'+key,s);return idx}
+  const dec=(i,L)=>L.map(a=>{const v=a[i%a.length];i=Math.floor(i/a.length);return v});
+  const QBANK=["Small steps taken every day will take you further than one big leap taken once.","The best time to start was yesterday, and the next best time is right now.","A steady hand and a calm mind will always beat a fast hand and a worried one.","Do not count the hours you practise, count the mistakes you no longer make.","Speed is the shadow of accuracy, so look after the accuracy first.","Every expert was once a beginner who refused to quit after a bad day.","Hard work is the quiet friend who never asks for credit and never lets you down.","Read the word, trust your fingers, and let the keys do the talking.","It is not the loud test that changes you but the ordinary practice nobody sees.","Patience is not waiting, it is keeping a good attitude while you work.","A clear goal and a small daily habit are stronger than motivation alone.","Look ahead to the next word while your fingers finish the one before it.",
+   "Practice does not make perfect, careful practice makes progress.","The keyboard is a quiet teacher that rewards every minute you give it.","Fast fingers are built by slow and careful days.","A mistake is only a message telling you where to look next.","You do not need a faster hand, you need a steadier mind.","Make your typing smooth first, and the speed will arrive without being called.","One clean page today is better than ten messy pages tomorrow.","Courage is typing the next word even when the last one went wrong.","Success is the sum of small habits that nobody applauded.","Great skills grow in the same soil as patience, rest, and repetition.","Do your best today and let tomorrow meet a better version of you.","Every keystroke you get right is a tiny promise you have kept to yourself.","Calm hands, clear eyes, and a quiet heart make a very fast typist.","Do not wait to feel ready, because readiness arrives while you are working.","The path to speed runs straight through accuracy.","Discipline is choosing what you want most over what you want right now.","A good habit is a gift you give to your future self.","When the work is hard, the progress is usually close.","Learning is a long river, so enjoy the water and stop counting the miles.","Rest is part of practice, because tired fingers only learn tired habits.","Believe in slow progress, because it is still progress.","The best typists are simply people who showed up more often.","Let your eyes lead and your fingers follow.","Confidence is built one correct word at a time.","Do not compare your first chapter with someone else's last one.","Effort that is invisible today becomes skill that is visible tomorrow.","Take the lesson, keep the lesson, and leave the worry behind.","A short practice done daily beats a long practice done rarely.","Stay humble, stay curious, and keep your hands on the home row.","A beginner who practises is already ahead of an expert who does not.","Be patient with your speed and strict with your accuracy.","Your only real rival is the person you were yesterday.","A clear mind types faster than a crowded one.","Work quietly and let the results make the noise.","Think of every test as a mirror and not as a judge.","Strong foundations make tall buildings, and clean basics make fast typists.","There is no shortcut to skill, but there is a straight road called daily practice.","What you repeat with care becomes what you do without thinking.","Start where you are, use what you have, and do what you can.","A calm breath before the test is worth ten extra words per minute.","Even the longest page begins with a single letter.","Time spent learning is never time wasted.","Keep your posture straight, your wrists relaxed, and your goals clear.","Today's tired effort is tomorrow's easy habit.","Hard days build strong typists.","A steady pace will carry you farther than a sudden sprint.","Do it slowly, do it right, and then do it again.","Your fingers remember what your mind practises."];
+  const S1=['A calm mind','Steady practice','Careful accuracy','Daily discipline','Honest effort','A patient heart','A clear goal','A good habit','Quiet confidence','Regular rest','A gentle start','Focused attention','Healthy curiosity','Kind self talk','A tidy routine','Strong basics','A relaxed wrist','Small progress','A ready mind','A thoughtful pause'];
+  const X1=['a lucky guess','a rushed start','a loud promise','a single big day','a hurried attempt','empty talk','a borrowed shortcut','a moment of pride','last minute panic','a perfect plan never used','a sudden burst of speed','a long list of excuses','a crowd of distractions','wishful thinking','a careless sprint','a late night of cramming','boasting about speed','a tense and tired start','an untested idea','a day of doing nothing'];
+  const R1=['results grow from what you repeat','speed always follows accuracy','small steps add up to a long road','mistakes teach more than praise does','the keys reward patience','every expert began as a beginner','habits decide how the year will end','a strong base holds up everything else','slow and correct soon becomes fast and correct','calm work finishes before hurried work','you cannot rush what has to grow','today is the only day you can practise','consistency beats intensity in the long run','careful hands make fewer mistakes','confidence comes from proof, not promises','the best progress is the kind nobody notices','you improve most where you pay attention','what you practise is what you become','one good hour shapes a good week','effort is the only thing fully in your hands'];
+  const C2=['your fingers feel slow','the words look long','you make a careless mistake','the clock starts running','your hands feel tired','the lesson seems hard','you want to rush','nobody is watching','the test begins','you miss a day of practice','the text looks strange','your mind starts to wander','your score drops','a new lesson begins','the paragraph feels endless','you feel nervous','your speed does not change','you are tempted to give up','the keys feel unfamiliar','the room is noisy','you start a fresh page','a hard word appears','you reach the last line','you are almost done','the day feels heavy'];
+  const A2=['breathe once and relax your shoulders','slow down and fix the next word','trust your practice and keep going','keep your eyes on the next word','be kind to yourself and continue','let accuracy lead the way','sit straight and reset your hands','look at the screen and not at the keys','take the next word one letter at a time','forgive the slip and move on','return your fingers to the home row','keep a smooth and even rhythm','smile a little and press on','focus on one word only','use every finger you were given','stay patient with the process','stop thinking about the score','finish the word you are on','let go of the last mistake','remember why you started','relax your wrists and begin again','lower your shoulders and breathe out','read a little ahead of your fingers','keep your pace steady and clean','choose calm over hurry'];
+  const B2=['progress will follow','tomorrow will feel easier','the speed will come on its own','your confidence will grow','the mistakes will fade away','you will surprise yourself','the practice will pay you back','you will be glad you stayed','the rhythm will find you','good results will arrive in time','you will finish stronger than you started','your hands will learn the rest','you will see how far you have come','the habit will carry you','success will quietly follow'];
+  const L3=['accuracy matters more than speed','a calm start saves a lot of time','small mistakes become big ones when ignored','daily practice beats occasional effort','posture changes everything','patience is a real skill','rhythm is better than rushing','every key has its own finger','looking ahead makes typing smoother','rest keeps the hands strong','confidence grows with repetition','reading carefully prevents errors','a fresh start is always possible','kind words to yourself help','goals feel lighter when they are small','focus is stronger than force','a steady hand finishes first','every test teaches something new','good habits hide in boring routines','no one is born a fast typist','slow practice builds fast results','trust grows with every clean line','your own pace is the right pace','corrections are part of learning','hard words become easy ones','the home row is a safe place to return to','breaks help the mind to focus','good light and a straight back help','a small win is still a win','curiosity makes practice fun'];
+  const W3=['many weeks of practice','a long and tiring week','a difficult exam','a month of careful lessons','a hundred small mistakes','one quiet evening','a slow and honest start','a few bad days','a very good lesson','a long summer holiday','years of patient work','a tough morning','trying again and again','listening to a good teacher','working late at night'];
+  const D4=['wait for the perfect moment','chase speed too early','blame the keyboard',"copy someone else's pace",'fear a wrong letter','skip the slow lessons','give up after one bad test','practise only when you feel like it','hide your mistakes','compare yourself with others','rush through the easy words','ignore your posture','stop at the first difficulty','measure yourself every minute','practise when you are exhausted','look down at your hands','think about failure','delay your practice','trust luck','forget to rest','overlook the basics','type without reading','tense your shoulders','argue with your mistakes','postpone the hard part'];
+  const I4=['begin with what you have','study your own mistakes','take one calm step now','practise a little every day','read the whole word first','keep your wrists relaxed','trust a steady rhythm','celebrate each small gain','return to the home row','finish the sentence you started','set a simple daily target','focus on clean letters','try again with a clear mind','ask a teacher for help','learn from the last attempt','slow down and type clean','keep your eyes on the screen','start with the hard part','set a timer and begin','write down your best score','relax and trust your fingers','treat every test as practice','keep a regular routine','use all ten fingers','take a short break and return'];
+  const G5=['fast typing','clean typing','a strong memory','good habits','steady progress','a calm mind','a long career','real confidence','lasting skill','a productive day','a happy classroom','high accuracy','smooth rhythm','good health','a peaceful exam hall'];
+  const M5=['steady practice','patience and repetition','small daily effort','sitting down to begin','paying attention to the basics','showing up on tired days','learning from every mistake','rest, water, and sleep','simple routines','honest feedback','one good lesson at a time','a gentle but firm routine','loving what you are learning','keeping the goal in sight','doing a little more than yesterday'];
+  const Z5=['nobody can hurry it','everyone can learn it','it costs nothing but time','it starts with the next key','it grows quietly','it rewards the humble','it belongs to those who continue','it never asks for perfection','it always begins today','you already have what it takes'];
+  const O6=['Remember this:','Before you begin,','Here is a simple plan:','A quick reminder:','For a good practice,','Every morning,','For today:','If you want to improve,'];
+  const P6=['sit straight','breathe slowly','relax your shoulders','keep your eyes up','warm up your fingers','drink some water','clear your desk','take your time','start with a smile','set a small goal','place your fingers on the home row','read the first word','stay calm','check your posture','focus on the first line','forget the clock','trust your training','keep your back straight','soften your grip','slow your breathing'];
+  const Q6=['type with care','stay patient','fix one habit at a time','listen to your rhythm','keep your hands light','move one word at a time','correct without anger','let go of worry','think about the next word','enjoy the process','read ahead','keep the beat steady','press each key gently','avoid looking down','focus on being exact','notice your progress','keep improving','be gentle with slips','honour your pace','never stop learning'];
+  const V6=['trust your fingers','finish strong','be proud of every line','try once more','let speed arrive later','keep your promise to yourself','thank yourself tomorrow','rest when you are done','see how far you came','write down your score','celebrate the small gains','plan the next lesson','keep the streak alive','help a friend learn too','enjoy the quiet','smile at the screen','do it again tomorrow','leave doubt behind','stay for one more round','remember how you began'];
+  const TPL=[
+    [[S1,X1,R1],(s,x,r)=>`${s} is worth more than ${x}, because ${r}.`],
+    [[C2,A2,B2],(c,a,b)=>`When ${c}, ${a}, and ${b}.`],
+    [[NAMES,L3,W3],(n,l,w)=>`${n} learned that ${l} after ${w}.`],
+    [[D4,I4,R1],(d,i,r)=>`Do not ${d}; instead, ${i}, because ${r}.`],
+    [[G5,M5,Z5],(g,m,z)=>`The secret of ${g} is ${m}, and ${z}.`],
+    [[O6,P6,Q6,V6],(o,a,b,c)=>`${o} ${a}, ${b}, and ${c}.`]];
+  const SZ=TPL.map(t=>t[0].reduce((p,a)=>p*a.length,1));
+  const QN=QBANK.length+SZ.reduce((a,b)=>a+b,0);
+  function quote(){
+    let i=seq('en',QN);if(i<QBANK.length)return QBANK[i];i-=QBANK.length;
+    for(let k=0;k<TPL.length;k++){if(i<SZ[k])return TPL[k][1](...dec(i,TPL[k][0]));i-=SZ[k]}
+    return QBANK[0]}
+  /* Hindi: single sayings, every ordered pair and every ordered triple of sayings (no nukta or chandrabindu, so every layout can type them) */
+  const HB=["मेहनत का फल हमेशा मीठा होता है","समय बहुत कीमती है इसे बर्बाद मत करो","जो लोग रोज अभ्यास करते हैं वही आगे बढ़ते हैं","सुबह जल्दी उठना सेहत के लिए अच्छा है","भारत एक बहुत सुंदर और बड़ा देश है","सच बोलना सबसे बड़ी ताकत है","धीरे धीरे चलने वाला भी मंजिल तक पहुंचता है","किताबें हमारी सबसे अच्छी दोस्त होती हैं","गलती से सीखो और आगे बढ़ो","अच्छे विचार जीवन को बदल देते हैं","कल की चिंता छोड़कर आज का काम पूरा करो",
+    "जो समय का सम्मान करता है समय उसका साथ देता है","अभ्यास से ही हर कला निखरती है","सफलता उन्हें मिलती है जो कभी हार नहीं मानते","छोटी छोटी कोशिशें मिलकर बड़ी जीत बनती हैं","शांत मन से किया गया काम सबसे अच्छा होता है","आज का काम कल पर मत छोड़ो","विद्या सबसे बड़ा धन है जिसे कोई चुरा नहीं सकता","धैर्य रखने वाला इंसान हर मुश्किल पार कर लेता है","अच्छी आदतें ही अच्छे भविष्य की नींव होती हैं","गलतियां हमें सिखाती हैं कि आगे कैसे बढ़ना है","सीखने की कोई उम्र नहीं होती","जो मेहनत से डरता है वह मंजिल से दूर रहता है","समय पर किया गया काम कभी बेकार नहीं जाता","ईमानदारी सबसे अच्छी नीति है","एक एक बूंद से ही सागर भरता है","बिना प्रयास के कोई सपना पूरा नहीं होता","अच्छे दोस्त जीवन का सबसे बड़ा सहारा होते हैं","सुबह की ताजा हवा मन को शांत कर देती है","हार कर भी कोशिश करने वाला ही असली विजेता है","सही तरीके से बैठकर टाइप करने से हाथ नहीं थकते","पहले सही टाइप करना सीखो फिर तेज टाइप करना","टाइपिंग में गति से ज्यादा शुद्धता का महत्व होता है","रोज थोड़ा अभ्यास करने से उंगलियां अपने आप चलने लगती हैं","कीबोर्ड को देखे बिना टाइप करना ही असली कला है","धीरे धीरे किया गया अभ्यास एक दिन तेज गति बन जाता है","मन लगाकर पढ़ने वाले विद्यार्थी हमेशा आगे रहते हैं","गुरु का सम्मान करना हर विद्यार्थी का कर्तव्य है","स्वच्छता से ही स्वस्थ जीवन की शुरुआत होती है","पेड़ लगाना धरती पर सबसे अच्छा उपकार है","पानी की हर बूंद कीमती है इसे व्यर्थ मत बहाओ","देश की सेवा करना सबसे बड़ा धर्म है","मीठी बोली से हर दिल जीता जा सकता है","बड़ों का आदर और छोटों से प्यार यही हमारी पहचान है","जहां चाह वहां राह","कठिन रास्तों से ही सुंदर मंजिल मिलती है","आत्मविश्वास हो तो हर काम आसान लगता है","रात कितनी भी लंबी हो सुबह जरूर होती है","सच्चा मित्र वही है जो मुश्किल में साथ दे","जो आज बोया जाएगा वही कल काटा जाएगा","लगन और परिश्रम से पहाड़ भी झुक जाते हैं","जो खुद पर विश्वास करता है उसे कोई नहीं हरा सकता","हर दिन कुछ नया सीखने की कोशिश करो","खुश रहना भी एक कला है जो अभ्यास से आती है","जिंदगी में सब्र और मेहनत दोनों जरूरी हैं","अच्छी किताबें सबसे अच्छी साथी होती हैं","समय और लहरें किसी का इंतजार नहीं करतीं","जो बीत गया उसे भूलकर आगे देखो","दूसरों की मदद करने से मन को सच्ची खुशी मिलती है","हर सुबह एक नया मौका लेकर आती है","परीक्षा की तैयारी रोज थोड़ी थोड़ी करनी चाहिए","जो रोज अभ्यास करता है उसकी गति अपने आप बढ़ती है","शब्दों को ध्यान से पढ़ो फिर उंगलियों को चलने दो","गति धीरे धीरे बढ़ती है पहले सही अक्षर पहचानना सीखो","नियमित अभ्यास ही सफलता की कुंजी है","कड़ी मेहनत का कोई विकल्प नहीं होता","अपने लक्ष्य पर ध्यान रखो रास्ते की मुश्किलों पर नहीं","मुस्कान सबसे सस्ता और सबसे सुंदर उपहार है","सूरज की तरह रोज उगो और रोज चमको","जो सोचते हैं वही बनते हैं इसलिए अच्छा सोचो"].map(s=>s.normalize('NFC'));
+  const HN=HB.length,HN2=HN*(HN-1),HN3=HN2*(HN-2),HT=HN+HN2+HN3;
+  const sk=(i,ex)=>{ex.slice().sort((a,b)=>a-b).forEach(x=>{if(i>=x)i++});return i};
+  function hquote(){
+    let i=seq('hi',HT);if(i<HN)return HB[i];i-=HN;
+    if(i<HN2){const a=Math.floor(i/(HN-1)),b=sk(i%(HN-1),[a]);return HB[a]+' '+HB[b]}
+    i-=HN2;const m=(HN-1)*(HN-2),a=Math.floor(i/m),r=i%m,b=sk(Math.floor(r/(HN-2)),[a]),c=sk(r%(HN-2),[a,b]);
+    return HB[a]+' '+HB[b]+' '+HB[c]}
+  return {news,story,essay,fit,passage,quote,hquote,strip,count:{en:QN,hi:HT},_seq:seq};
+})();
+
 function overlay(html){const ov=$('#ov');ov.hidden=false;ov.innerHTML=html;return ov}
 
 /* --- Word Rain --- */
@@ -1991,7 +2104,7 @@ const Bomb={
 
 /* --- Star Typer: ZType-style space shooter (canvas) --- */
 const Star={
-  title:'Star Typer',help:'Enemy ships carry words. Type a word to lock on and blast it. Backspace releases the lock.',
+  title:'Star Typer',help:'Enemy ships carry short sentences and news headlines. Type one to lock on and blast it. Space counts as a key. Backspace releases the lock.',
   COL:['#4de1ff','#ff5d9e','#ffb347','#b36bff'],SZ:[16,19,23,42],
   init(){
     this.stop();
@@ -2000,7 +2113,7 @@ const Star={
     Object.assign(this,{ens:[],bul:[],par:[],rg:[],run:false,tm:0,ang:0,fl:0,sk:0,bn:null,tg:null,score:0,hull:100,wave:0});
     this.fit();this._rs=()=>this.fit();window.addEventListener('resize',this._rs);
     this.last=performance.now();this.raf=requestAnimationFrame(t=>this.loop(t));
-    this.menu('Star Typer','Ships descend carrying words. Type a word to lock on and shoot it down. Let one reach your line and your hull takes damage. Every 5th wave brings a boss.','Launch');
+    this.menu('Star Typer','Ships descend carrying sentences and news headlines. Type one to lock on and shoot it down. Let one reach your line and your hull takes damage. Every 5th wave brings a boss with a long sentence.','Launch');
   },
   fit(){
     const a=$('#arena'),cv=$('#starCv');if(!a||!cv)return;
@@ -2020,10 +2133,11 @@ const Star={
     this.bn={t:2,s:this.bw?'BOSS WAVE '+this.wave:'WAVE '+this.wave};this.hud();
   },
   spawn(boss){
-    const used=new Set(this.ens.map(x=>x.w[0])),w0=this.wave>>1,d=Math.round((this.f-1)*1.5),mn=Math.max(3,Math.min(7,3+w0+d)),mx=Math.max(mn+1,Math.min(10,5+w0+d));
-    const pool=GWORDS.filter(x=>x.length>=mn&&x.length<=mx);let w,i=0;
-    do{w=(WS.l?(boss?WS.w()+' '+WS.w():WS.w()):boss?pick(GWORDS.filter(x=>x.length>=5))+' '+pick(GWORDS.filter(x=>x.length>=4)):pick(pool)).toLowerCase()}while(used.has(w[0])&&++i<40);
-    const k=boss?3:w.length<=4?0:w.length<=6?1:2;
+    const used=new Set(this.ens.map(x=>x.w[0])),w0=this.wave>>1,d=Math.round((this.f-1)*1.5);
+    const capN=Math.max(16,Math.floor((this.W-44)/10.6)),capB=Math.max(16,Math.floor((this.W-44)/12.4)),lo=Math.min(capN-8,Math.max(14,14+w0*3+d*3)),hi=Math.min(capN,lo+9);
+    let w,i=0;
+    do{w=String(WS.l?WS.w():boss?GC.fit(Math.max(12,capB-14),capB,true):GC.fit(lo,hi,true)).toLowerCase()}while(used.has(w[0])&&++i<40);
+    const k=boss?3:w.length<=14?0:w.length<=24?1:2;
     this.ens.push({w,n:0,k,s:this.SZ[k],c:this.COL[k],boss,bx:70+rnd(Math.max(10,this.W-140)),x:0,y:-50,t:Math.random()*6,amp:10+rnd(26),fq:.7+Math.random(),vy:(boss?.55:1)*(22+this.wave*4+rnd(10))*this.f});
   },
   boom(x,y,c,n,sp){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=sp*(.25+Math.random());this.par.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.5+Math.random()*.6,ml:1.1,c:Math.random()<.3?'#fff':c,r:1+Math.random()*2.5})}},
@@ -2213,7 +2327,7 @@ function drawSuperCar(c,x,y,sc,m,wa,o){
 }
 
 const Car={
-  title:'Car Racing',help:'Every correct letter drives your supercar. Race 3 random players. Wrong keys do not move you.',
+  title:'Car Racing',help:'Type a short story, essay or news bulletin. Every correct letter drives your supercar. Wrong keys do not move you.',
   K:46,
   init(){
     this.stop();
@@ -2245,7 +2359,7 @@ const Car={
     this.net=null;this.setup();this.engStart();
     const base=38*Diff.cur();
     this.cars.forEach(c=>{if(!c.me)c.wpm=Math.min(150,base*c.sk*(.9+Math.random()*.2))});
-    this.text=Array.from({length:36},()=>pick(GWORDS)).join(' ');this.L=this.text.length;this.TL=this.L*this.K;
+    this.text=GC.passage();this.L=this.text.length;this.TL=this.L*this.K;
     this.typer=new StrictTyper($('#rText'),this.text,{onMove:t=>this.slide(t),onDone:t=>this.pdone(t)});
     this.pt=[];this.pf=0;this.pst=null;this.lit=0;this.state='count';this.cT=performance.now();$('#ov').hidden=true;
   },
@@ -2589,8 +2703,8 @@ const Car={
 
 /* --- games menu --- */
 const GAMEDEFS=[
-  {id:'car',g:Car,d:'Supercar race with billboards and a speedometer. Every correct letter drives your car against 3 random players.',k:'car'},
-  {id:'star',g:Star,d:'Blast enemy ships by typing the words they carry. Waves, bosses and combos.',k:'star'}
+  {id:'car',g:Car,d:'Supercar race. Type a story, essay or news bulletin: every correct letter drives your car against 3 random players.',k:'car'},
+  {id:'star',g:Star,d:'Blast enemy ships by typing the sentences and headlines they carry. Waves, bosses and combos.',k:'star'}
 ];
 const Games={cur:null,
   menu(){
@@ -2998,9 +3112,9 @@ const Room={
     if(g==='rain')P(f>1.4?GWORDS.filter(x=>x.length>=5):f<.8?GWORDS.filter(x=>x.length<=5):GWORDS,300);
     else if(g==='bomb')P(GWORDS.filter(w=>f>1.4?w.length>=6:f<.8?w.length>=3&&w.length<=5:w.length>=4),200);
     else for(let w=1;w<=15;w++){
-      const w0=w>>1,d=Math.round((f-1)*1.5),mn=Math.max(3,Math.min(7,3+w0+d)),mx=Math.max(mn+1,Math.min(10,5+w0+d));
-      P(GWORDS.filter(x=>x.length>=mn&&x.length<=mx),5+w*2);
-      if(w%5===0){P(GWORDS.filter(x=>x.length>=5),1);P(GWORDS.filter(x=>x.length>=4),1)}}
+      const w0=w>>1,d=Math.round((f-1)*1.5),lo=Math.min(22,Math.max(14,14+w0*3+d*3)),hi=Math.min(30,lo+9);
+      for(let n=5+w*2;n>0;n--)out.push(GC.fit(lo,hi,true));
+      if(w%5===0)out.push(GC.fit(16,26,true))}
     return out.map(x=>String(x).toLowerCase())},
   poll(){ // send your score / health to the room (same player fields as the race: p, w, fin)
     const g=this.sub;if(!g||!this.playing)return;
@@ -3039,20 +3153,20 @@ const Room={
     if(st.status==='go'&&st.startAt&&st.startAt!==this.lastStart&&!this.run)return this.begin();
     if(this.run)return this.lanes();
     const link=location.href.split('#')[0]+'#room='+this.code;
-    overlay(`<div class="big">🏠</div><div class="rmcode">${this.code}</div><div class="muted">${this.GN[this.gm]||''}${this.arc?' · '+((st.text||'').split(' ')[0]||'medium'):''}</div><button class="btn sec" id="rmCopy">📋 Copy invite link</button><ul id="rmList">${Object.entries(st.players).map(([id,p])=>`<li>${id===st.host?'👑':'🙂'} ${esc(p.n)}${id===this.me?' (you)':''}</li>`).join('')}</ul>${this.host?'<button class="btn" id="rmGo">▶ Start</button>':'<p class="muted">⏳</p>'}`);
+    overlay(`<div class="big">🏠</div><div class="rmcode">${this.code}</div><div class="muted">${this.GN[this.gm]||''}${this.arc?' · '+((st.text||'').split(/[| ]/)[0]||'medium'):''}</div><button class="btn sec" id="rmCopy">📋 Copy invite link</button><ul id="rmList">${Object.entries(st.players).map(([id,p])=>`<li>${id===st.host?'👑':'🙂'} ${esc(p.n)}${id===this.me?' (you)':''}</li>`).join('')}</ul>${this.host?'<button class="btn" id="rmGo">▶ Start</button>':'<p class="muted">⏳</p>'}`);
     $('#rmCopy').onclick=()=>{try{navigator.clipboard.writeText(link);toast('Link copied')}catch(e){toast(link)}};
     if(this.host)$('#rmGo').onclick=()=>this.start();
     if(this.sub===Star||this.sub===Car){const o=$('#ov');if(o){o.style.color='#e6e9ff';$$('#ov .rmcode').forEach(e=>e.style.color='#fff')}}
   },
   start(){
     const pl={};for(const id in this.st.players)pl[id]={p:this.arc?1:0,w:0,fin:0};
-    const lv=this.lv||(this.st.text||'').split(' ')[0]||'medium';
-    const text=this.arc?lv+' '+this.mkWords(this.gm,Diff.LV[lv]||1).join(' '):Array.from({length:30},()=>pick(GWORDS)).join(' ');
+    const lv=this.lv||(this.st.text||'').split(/[| ]/)[0]||'medium';
+    const text=this.arc?lv+'|'+this.mkWords(this.gm,Diff.LV[lv]||1).join('|'):GC.passage();
     this.send({status:'go',text,startAt:Date.now()+4000,players:pl});
   },
   begin(){
     if(this.carm){this.run=true;this.lastStart=this.st.startAt;this.lanes();Car.netBegin(this);return}
-    if(this.arc){const t=(this.st.text||'').split(' ');this.f=Diff.LV[t[0]]||1;this.words=t.slice(1)}
+    if(this.arc){const t=(this.st.text||'').split('|');this.f=Diff.LV[t[0]]||1;this.words=t.slice(1)}
     this.run=true;this.lastStart=this.st.startAt;this.lanes();
     const iv=this.cd=setInterval(()=>{
       const left=this.st.startAt-Date.now();
@@ -3636,8 +3750,24 @@ function aboutStats(){
   }else{users=1;time=Math.round(TT);tests=Math.max(TC,H.length)}
   return {users,time,tests};
 }
-function fmtTotal(t){t=Math.round(t);if(t<60)return t+' sec';const h=Math.floor(t/3600),m=Math.floor(t%3600/60);
-  return h?h.toLocaleString('en-IN')+' hrs '+m+' min':m+' min'}
+/* About page time format. Admin picks the format. Rule: 24 hours = 1 day, 30 days = 1 month, 12 months = 1 year */
+const TF={
+  U:[['year',31104000],['month',2592000],['week',604800],['day',86400],['hour',3600],['min',60]],
+  L:{hm:['Hours','Hours & minutes','1,250 hrs 30 min'],d:['Days','Only days','52 days'],dhm:['Days+Hrs+Min','Days, hours & minutes','52 days 2 hrs 30 min'],w:['Weeks','Weeks & days','7 weeks 3 days'],y:['Years','Years, months & days','1 year 2 months 5 days'],auto:['Auto','Grows by itself (years, months, days, hours, minutes)','2 months 5 days 3 hrs 10 min']},
+  p(n,u){return n+' '+(u==='min'?'min':u==='hour'?(n===1?'hr':'hrs'):(n===1?u:u+'s'))},
+  parts(t,units){const o=[];for(const u of units){const s=this.U.find(x=>x[0]===u)[1],n=Math.floor(t/s);t-=n*s;o.push([u,n])}return o},
+  join(a,max){return a.filter(x=>x[1]>0).slice(0,max||9).map(x=>this.p(x[1],x[0])).join(' ')},
+  fmt(t,f){
+    t=Math.max(0,Math.round(+t||0));if(t<60)return t+' sec';
+    const D=86400,hm=()=>{const h=Math.floor(t/3600),m=Math.floor(t%3600/60);return h?h.toLocaleString('en-IN')+' hrs '+m+' min':m+' min'};
+    if(f==='d')return t<D?hm():Math.floor(t/D).toLocaleString('en-IN')+' '+(Math.floor(t/D)===1?'day':'days');
+    if(f==='dhm')return t<D?hm():this.join(this.parts(t,['day','hour','min']));
+    if(f==='w')return t<D?hm():t<604800?this.join(this.parts(t,['day','hour']),2):this.join(this.parts(t,['week','day']));
+    if(f==='y')return t<D?hm():this.join(this.parts(t,['year','month','day']));
+    if(f==='auto')return this.join(this.parts(t,['year','month','day','hour','min']));
+    return hm()}
+};
+function fmtTotal(t){return TF.fmt(t,(typeof SITE==='object'&&SITE&&SITE.timeFmt)||'hm')}
 function openInfo(k){const i=INFO[k];if(!i)return;$('#iTitle').innerHTML=i[0];$('#iBody').innerHTML=i[1];openModal('mInfo')}
 function renderAbout(){
   const root=$('#aboutRoot');if(!root)return;try{pubTotals()}catch(e){}
@@ -7542,6 +7672,37 @@ function adminAboutBoxes(){
     c.appendChild(box)}
   try{pubTotals()}catch(e){}
   return c}
+
+/* ===== Quote mode: over 1,00,000 English and 3,00,000 Hindi quotes, no repeat until all are shown ===== */
+initialWords=(function(prev){return function(){
+  if(S.mode==='quote'&&!(typeof adminTexts==='function'&&adminTexts().length)){
+    try{const q=S.lang==='hi'?GC.hquote():GC.quote();if(q)return q.split(' ')}catch(e){console.warn('quote',e)}
+  }
+  return prev.apply(this,arguments)}})(initialWords);
+
+/* ===== Admin: About page "Total time spent" format ===== */
+function adminTimeFmt(){
+  const c=mk('div','card'),cur=TF.L[SITE.timeFmt]?SITE.timeFmt:'hm';
+  let tot=0;try{tot=aboutStats().time}catch(e){}
+  c.appendChild(mk('h3','','⏱️ About page: Total time spent format'));c.firstChild.style.marginBottom='4px';
+  c.appendChild(mk('p','muted','Choose how "Total time spent by all users" shows on the About page. 24 hours = 1 day, 30 days = 1 month, 12 months = 1 year.'));
+  const seg=mk('div','seg');seg.style.margin='10px 0';
+  Object.keys(TF.L).forEach(k=>{
+    const b=mk('button',k===cur?'on':'',TF.L[k][0]);b.title=TF.L[k][1];
+    b.onclick=async()=>{
+      if(!Board.admin||!Board.db){toast('Login as admin to save');return}
+      b.disabled=true;
+      try{await Board.db.doc('site/config').set({timeFmt:k},{merge:true});SITE.timeFmt=k;toast('Saved');try{renderAbout()}catch(e){}}
+      catch(e){toast('Failed: '+((e&&e.code)||'error'))}
+      renderAdmin()};
+    seg.appendChild(b)});
+  c.appendChild(seg);
+  c.appendChild(mk('p','note','Now showing: '+TF.fmt(tot,cur)));c.lastChild.style.fontWeight='700';
+  const pv=mk('div','');pv.style.cssText='display:grid;gap:4px;margin-top:6px';
+  Object.keys(TF.L).forEach(k=>{const r=mk('p','note',(k===cur?'✓ ':'')+TF.L[k][1]+'  →  '+TF.fmt(tot,k));r.style.margin='0';pv.appendChild(r)});
+  c.appendChild(pv);
+  return c}
+(()=>{const o=adminAboutBoxes;adminAboutBoxes=function(){const f=document.createDocumentFragment();f.appendChild(adminTimeFmt());f.appendChild(o.apply(this,arguments));return f}})();
 </script>
 </body>
 </html>

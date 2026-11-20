@@ -1,17 +1,15 @@
-/* Ads for the static SEO pages. Reads the same switches as the Admin > Ads manager (site/config.adsCfg).
-   Nothing is shown unless the admin has turned ads on and set the "Blog and practice pages" place. */
+/* Ads for static SEO pages. Publisher ID is hardcoded so it ALWAYS matches ads.txt and the AdSense account. */
 (function(){
+  var PUB='ca-pub-8146751589764271';
   var K='chiku_ads_cfg',P='chiku-typing',KEY='AIzaSyD-TyZMf-CTzI_6zo8M9qOn2F6-yMZZiuU';
   function run(c){
     try{
-      if(!c||!c.on)return;var p=(c.s||{}).page;if(!p||!p.n)return;
+      if(!c||!c.on)return;var p=(c.s||{}).page;if(!p||p.n!=='g')return;
+      if(!(c.g&&c.g.on&&/^\d{6,}$/.test(p.id||'')))return;
       var el=document.querySelector('.adslot[data-ad="page"]');if(!el)return;
-      if(p.n==='g'){
-        if(!(c.g&&c.g.on&&c.g.pub&&/^\d{6,}$/.test(p.id||'')))return;
-        if(!document.querySelector('script[src*="adsbygoogle.js"]')){var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(c.g.pub);document.head.appendChild(s)}
-        el.innerHTML='<span class="adlab">Advertisement</span><ins class="adsbygoogle" style="display:block" data-ad-client="'+c.g.pub+'" data-ad-slot="'+p.id+'" data-ad-format="auto" data-full-width-responsive="true"></ins>';
-        (window.adsbygoogle=window.adsbygoogle||[]).push({});
-      }else return;
+      if(!document.querySelector('script[src*="adsbygoogle.js"]')){var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+PUB;document.head.appendChild(s)}
+      el.innerHTML='<span class="adlab">Advertisement</span><ins class="adsbygoogle" style="display:block" data-ad-client="'+PUB+'" data-ad-slot="'+p.id+'" data-ad-format="auto" data-full-width-responsive="true"></ins>';
+      (window.adsbygoogle=window.adsbygoogle||[]).push({});
       el.classList.add('has');
     }catch(e){}
   }

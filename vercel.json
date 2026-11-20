@@ -63,6 +63,17 @@
   ],
   "redirects": [
     {
+      "source": "/:path(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.chikutype.com"
+        }
+      ],
+      "destination": "https://chikutype.com/:path",
+      "permanent": true
+    },
+    {
       "source": "/lesson",
       "destination": "/lessons",
       "permanent": true
