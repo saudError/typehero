@@ -1,6 +1,6 @@
 /* Ads for static SEO pages. Publisher ID is hardcoded so it ALWAYS matches ads.txt and the AdSense account. */
 (function(){
-  var PUB='ca-pub-8146751589764271';
+  var PUB='ca-pub-6770834219080185';
   var K='chiku_ads_cfg',P='chiku-typing',KEY='AIzaSyD-TyZMf-CTzI_6zo8M9qOn2F6-yMZZiuU';
   function run(c){
     try{
