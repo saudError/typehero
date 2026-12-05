@@ -9,6 +9,10 @@
   },
   "rewrites": [
     {
+      "source": "/a-to-z-typing-test",
+      "destination": "/a-to-z-typing-test.html"
+    },
+    {
       "source": "/lessons",
       "destination": "/index.html"
     },
@@ -62,6 +66,11 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/alphabet-rocket.html",
+      "destination": "/a-to-z-typing-test",
+      "permanent": true
+    },
     {
       "source": "/:path(.*)",
       "has": [
