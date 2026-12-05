@@ -26,9 +26,9 @@
 <meta property="og:site_name" content="Chiku Type">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://chikutype.com/#website","name":"Chiku Type","alternateName":["ChikuType","Chiku Typing","chikutype.com"],"url":"https://chikutype.com/","publisher":{"@id":"https://chikutype.com/#org"}},{"@type":"Organization","@id":"https://chikutype.com/#org","name":"Chiku Type","legalName":"Xorinta Global","alternateName":["ChikuType","Chiku Typing"],"url":"https://chikutype.com/","address":{"@type":"PostalAddress","streetAddress":"First Floor, Ashfaque Complex, Kolashi","addressLocality":"Katihar","addressRegion":"Bihar","postalCode":"854106","addressCountry":"IN"}},{"@type":"WebApplication","name":"Chiku Type","url":"https://chikutype.com/","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"description":"Free typing test, Hindi typing practice (Kruti Dev, Remington Gail, Mangal), lessons, games and leaderboards."}]}</script>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6770834219080185"
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8146751589764271"
      crossorigin="anonymous"></script>
-<meta name="google-adsense-account" content="ca-pub-6770834219080185">
+<meta name="google-adsense-account" content="ca-pub-8146751589764271">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Chiku Type - Free Typing Test &amp; Hindi Typing Practice">
@@ -4065,12 +4065,20 @@ const ADP=[
 const Ads=window.Ads={els:new Set(),io:null,
  cfg(){try{return JSON.parse(SITE.adsCfg||'{}')||{}}catch(e){return {}}},
  plan(key){const c=this.cfg();if(!c.on)return null;const p=(c.s||{})[key];if(!p||!p.n)return null;
-  if(p.n==='g'){return(c.g&&c.g.on&&c.g.pub&&/^\d{6,}$/.test(p.id||''))?{n:'g',pub:c.g.pub,id:p.id}:null}
-  return null},
+  const net=c.net||'g';
+  if(net==='g'){return(c.g&&c.g.on&&c.g.pub&&/^\d{6,}$/.test(p.id||''))?{n:'g',pub:c.g.pub,id:p.id}:null}
+  const x=(c.n||{})[net];return(x&&x.code&&String(x.code).trim())?{n:net,code:String(x.code),w:+x.w||300,h:+x.h||250}:null},
  reg(el){if(this.els.has(el))return;this.els.add(el);if(!this.io){this.io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)this.fill(e.target)}),{rootMargin:'200px'})}this.io.observe(el)},
  node(key){this.nodes=this.nodes||{};if(!this.nodes[key]){const d=document.createElement('div');d.className='adslot';d.dataset.ad=key;this.nodes[key]=d;this.reg(d)}return this.nodes[key]},
  scan(){document.querySelectorAll('.adslot[data-ad]').forEach(e=>this.reg(e))},
  refresh(){this.scan();this.els.forEach(e=>{if(this.io){this.io.unobserve(e);this.io.observe(e)}})},
+ frame(el,pl){const code=String(pl.code).replace(/(src\s*=\s*["'])\/\//gi,'$1https://'),w=pl.w,h=pl.h,f=document.createElement('iframe');
+  f.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation');
+  f.setAttribute('scrolling','no');f.title='Advertisement';
+  f.style.cssText='border:0;display:block;width:'+w+'px;height:'+h+'px;overflow:hidden;transform-origin:0 0';
+  f.srcdoc='<!doctype html><html><body style="margin:0;background:transparent">'+code+'</body></html>';
+  const wrap=document.createElement('div');wrap.style.cssText='width:100%;overflow:hidden';wrap.appendChild(f);el.appendChild(wrap);
+  requestAnimationFrame(()=>{const a=wrap.clientWidth;if(a&&a<w){const k=a/w;f.style.transform='scale('+k+')';wrap.style.height=Math.ceil(h*k)+'px'}else{wrap.style.width=w+'px';wrap.style.height=h+'px';wrap.style.margin='0 auto'}})},
  fill(el){try{
   if(el.dataset.done)return;if(window.Board&&Board.admin)return;
   const pl=this.plan(el.dataset.ad);if(!pl)return;
@@ -4082,7 +4090,7 @@ const Ads=window.Ads={els:new Set(),io:null,
    ins.setAttribute('data-ad-client',pl.pub);ins.setAttribute('data-ad-slot',pl.id);ins.setAttribute('data-ad-format','auto');
    ins.setAttribute('data-full-width-responsive',getComputedStyle(el).position==='fixed'?'false':'true');
    el.appendChild(ins);try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}
-  }
+  }else{this.frame(el,pl)}
  }catch(e){}}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>Ads.scan());else Ads.scan();
 Board.init=(function(prev){return async function(){await prev.call(this);if(!this.db)return;
@@ -4092,29 +4100,40 @@ setTimeout(()=>Ads.refresh(),1500);
 renderAdmin=(function(prev){return function(){
   const l=$('#aList'),ae=document.activeElement;if(l.contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;
   prev();if(!Board.admin)return;
-  const c=Ads.cfg(),card=mk('div','card');card.appendChild(mk('h3','','📢 Ads manager (Google AdSense)'));card.firstChild.style.marginBottom='8px';
+  const c=Ads.cfg(),card=mk('div','card');card.appendChild(mk('h3','','📢 Ads manager'));card.firstChild.style.marginBottom='8px';
   card.appendChild(mk('p','muted','Everything is OFF until you turn it on. Ads show only in the safe spots below, never while someone is typing, in a lesson or in a game. You do not see ads yourself while logged in as admin, so open the site in a private window to check them.'));
   const f=mk('div','form');
   const sel=(lab,val,opts,full)=>{const w=mk('label',full?'full':'',lab),s=mk('select');opts.forEach(([v,t])=>{const o=mk('option','',t);o.value=v;s.appendChild(o)});s.value=val;w.appendChild(s);f.appendChild(w);return s};
   const inp=(lab,val,ph,full)=>{const w=mk('label',full?'full':'',lab),i=mk('input');i.value=val||'';i.placeholder=ph||'';w.appendChild(i);f.appendChild(w);return i};
   const OO=[['1','ON'],['0','OFF']];
   const mAll=sel('All ads (master switch)',c.on?'1':'0',OO,true);
+  const AN=[['g','Google AdSense'],['adsterra','Adsterra Banner'],['adsterra_n','Adsterra Native'],['aads','A-ADS'],['c1','Other network 1 (Monetag, Hilltop etc.)'],['c2','Other network 2']];
+  const netSel=sel('Active ad network (switch here)',c.net||'g',AN,true);
   const gOn=sel('Google AdSense',c.g&&c.g.on?'1':'0',OO);
-  const gPub=inp('AdSense publisher ID',(c.g&&c.g.pub)||'ca-pub-6770834219080185','ca-pub-XXXXXXXXXXXXXXXX');
+  const gPub=inp('AdSense publisher ID',(c.g&&c.g.pub)||'ca-pub-8146751589764271','ca-pub-XXXXXXXXXXXXXXXX');
   f.appendChild(mk('p','note full','Google AdSense needs a numeric ad unit ID for each place, created in AdSense > Ads > By ad unit > Display ads.'));
+  f.appendChild(mk('div','psec full','Other ad networks (paste the full code from their dashboard > Get Code)'));
+  const nets={};
+  AN.filter(x=>x[0]!=='g').forEach(([k,t])=>{const x=(c.n||{})[k]||{};
+   const hd=mk('div','full');hd.innerHTML='<b style="font-size:14px">'+esc(t)+'</b>';f.appendChild(hd);
+   const lw=mk('label','full','Code'),ta=mk('textarea');ta.rows=4;ta.value=x.code||'';ta.placeholder='<script ...><\/script>';lw.appendChild(ta);f.appendChild(lw);
+   const wi=inp('Width (px)',x.w||(k==='adsterra'?'468':k==='adsterra_n'?'728':'300'),'468');
+   const hi=inp('Height (px)',x.h||(k==='adsterra'?'60':k==='adsterra_n'?'300':'250'),'60');
+   nets[k]={ta,wi,hi}});
   f.appendChild(mk('div','psec full','Where ads can appear'));
   const rows={};
   ADP.forEach(([k,t,d])=>{const p=(c.s||{})[k]||{};
    const h=mk('div','full');h.innerHTML='<b style="font-size:14px">'+esc(t)+'</b><div class="note">'+esc(d)+'</div>';f.appendChild(h);
-   const s=sel('Show',p.n||'',[['','Off'],['g','Google']]);
-   const id=inp('Google ad unit ID',p.id||'','e.g. 1234567890');rows[k]={s,id}});
+   const s=sel('Show',p.n||'',[['','Off'],['g','On']]);
+   const id=inp('Google ad unit ID (only used when Google AdSense is active)',p.id||'','e.g. 1234567890');rows[k]={s,id}});
   const a=mk('div','ractions'),sv=mk('button','btn','Save ads settings'),msg=mk('span','note');
   sv.onclick=async()=>{const s={};
    ADP.forEach(([k])=>{const r=rows[k];s[k]={n:r.s.value,id:r.id.value.trim()}});
-   const nc={on:mAll.value==='1',g:{on:gOn.value==='1',pub:gPub.value.trim()},s};
-   const bad=ADP.filter(([k])=>s[k].n==='g'&&!/^\d{6,}$/.test(s[k].id)).map(x=>x[1]);
+   const n={};Object.keys(nets).forEach(k=>{const r=nets[k];n[k]={code:r.ta.value.trim(),w:+r.wi.value||0,h:+r.hi.value||0}});
+   const nc={on:mAll.value==='1',net:netSel.value,g:{on:gOn.value==='1',pub:gPub.value.trim()},n,s};
+   const bad=netSel.value==='g'?ADP.filter(([k])=>s[k].n==='g'&&!/^\d{6,}$/.test(s[k].id)).map(x=>x[1]):(n[netSel.value]&&n[netSel.value].code?[]:['(paste the '+netSel.value+' code above)']);
    if(await dsetM('site/config',{adsCfg:JSON.stringify(nc),ts:Date.now()})){SITE.adsCfg=JSON.stringify(nc);store.set('site',SITE);
-    msg.textContent=bad.length?'Saved. These places will stay empty until you add a Google ad unit ID: '+bad.join(', ')+'.':'Saved.';toast('Ads settings saved')}};
+    msg.textContent=bad.length?'Saved. Ads will stay empty until this is fixed: '+bad.join(', ')+'.':'Saved.';toast('Ads settings saved')}};
   a.append(sv,msg);card.append(f,a);l.appendChild(card)}})(renderAdmin);
 
 applySite();

@@ -1,1 +1,5 @@
-google.com, pub-6770834219080185, DIRECT, f08c47fec0942fa0
+google.com, pub-8146751589764271, DIRECT, f08c47fec0942fa0
+# Neeche ki lines tabhi uncomment karo jab us network me account ban jaye.
+# Exact line har network ke dashboard (ads.txt section) se copy karo, apni marzi se mat likho.
+# adsterra.com, <ID>, DIRECT, <certification id>
+# a-ads.com, <ID>, DIRECT
