@@ -445,6 +445,15 @@ body.nosmooth .caret,body.nosmooth .words{transition:none}
 .big{font-size:54px;line-height:1}.or{color:var(--muted);font-weight:700}
 .jrow{display:flex;gap:8px;justify-content:center;align-items:center}
 .jrow .field{max-width:120px;text-align:center;letter-spacing:.2em;font-weight:800;margin:0}
+.rktrack{position:relative;height:14px;background:rgba(255,255,255,.12);border-radius:99px;margin:36px 16px 4px}
+.rkfill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#3be8b0,#8b6bff);transition:width .2s}
+.rkrk{position:absolute;top:-19px;left:0;font-size:28px;transform:translateX(-50%) rotate(45deg);transition:left .2s}
+.rktiles{display:grid;grid-template-columns:repeat(13,1fr);gap:5px;margin:8px 14px}
+.rktiles i{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:clamp(10px,2.4vw,15px);background:rgba(255,255,255,.08);color:#b8c0e0;border:1px solid rgba(255,255,255,.14)}
+.rktiles i.d{background:#3be8b0;color:#06382b;border-color:#3be8b0}.rktiles i.c{background:#ffb347;color:#3a2300;border-color:#ffb347;transform:scale(1.12)}
+.rklb{margin-top:18px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 16px 14px}
+.rklb h3{margin:2px 0 8px}.rklb table{border-collapse:collapse;width:100%;font-size:15px}.rklb th,.rklb td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+.rklb th{font-size:12px;color:var(--muted);font-weight:700}.rklb tr.me td{background:color-mix(in srgb,var(--accent) 16%,transparent)}.rklb td.tm{font-weight:800}
 .rkA{background:radial-gradient(900px 600px at 70% -10%,#241a6b,#12103a);border-color:#2b2475;color:#fff}
 .rkA .overlay{background:rgba(18,16,58,.9)}.rkA .muted{color:#b8c0e0}.rkA .overlay h3{color:#fff}
 .rkp{padding:18px 10px 16px;display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -702,6 +711,7 @@ window.TYPEADDA_CONFIG={
     measurementId:"G-TTDXZBWXDP"
   },
   adminEmails:["xorinta@gmail.com"],
+  adminOtp:true, /* true = email OTP on the first login from a new device. false = switch it off */
   contact:"xorinta@gmail.com"
 };
 </script>
@@ -915,6 +925,10 @@ window.TYPEADDA_CONFIG={
 <div class="seg" id="aTabs" style="margin-bottom:10px"><button data-m="login" class="on">Login</button><button data-m="reg">Sign up</button></div>
 <input class="field" id="aName" placeholder="Your name" maxlength="24" hidden><input class="field" id="aMail" type="text" autocapitalize="off" autocomplete="username" placeholder="Email or username"><input class="field" id="aPass" type="password" placeholder="Password (min 6 characters)">
 <p class="note" id="aMsg"></p><div class="ractions"><button class="btn" id="aGo">Login</button><button class="ghost" id="aForgot">Forgot password?</button></div></div></div>
+<div class="modal" id="mOtp" hidden><div class="box"><h3>Admin verification</h3>
+<p class="note" id="oInfo">This device is not recognised yet. We emailed you a 6-digit code.</p>
+<input class="field" id="oCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" style="letter-spacing:6px;font-size:22px;text-align:center">
+<p class="note" id="oMsg"></p><div class="ractions"><button class="btn" id="oGo">Verify</button><button class="ghost" id="oResend">Send a new code</button><button class="ghost" data-close>Cancel</button></div></div></div>
 <div class="modal" id="mSettings" hidden><div class="box setbox">
   <div class="sethead"><h3>Settings</h3><button class="ghost" data-close aria-label="Close settings">&#10005;</button></div>
   <div class="setwrap">
@@ -3093,9 +3107,9 @@ const Room={
   LVN:['easy','medium','hard'],
   chooseUI(){
     this.lvSel=this.lvSel||'medium';
-    overlay(`<h3>Which game?</h3><div class="seg" id="rmLv">${this.LVN.map(l=>`<button data-l="${l}" class="${l===this.lvSel?'on':''}">${l[0].toUpperCase()+l.slice(1)}</button>`).join('')}</div><small class="muted">Level applies to Star Typer. Alphabet Rocket: Easy = A to Z order, Medium and Hard = random Mix, fastest to Z wins. Car Racing is a pure race: everyone types the same text. Everyone in the room gets the same level.</small><div id="rmG" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:420px">${Object.keys(this.GN).map(k=>`<button class="btn sec" data-g="${k}">${this.GN[k]}</button>`).join('')}</div><button class="ghost" id="rmBk">Back</button>`);
+    overlay(`<h3>Which game?</h3><div class="seg" id="rmLv">${this.LVN.map(l=>`<button data-l="${l}" class="${l===this.lvSel?'on':''}">${l[0].toUpperCase()+l.slice(1)}</button>`).join('')}</div><small class="muted">Level applies to Star Typer. Alphabet Rocket has two modes, A to Z and Mix (random order), and the fastest to Z wins. Car Racing is a pure race: everyone types the same text. Everyone in the room gets the same level.</small><div id="rmG" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:420px">${Object.keys(this.GN).flatMap(k=>k==='rocket'?[`<button class="btn sec" data-g="rocket" data-m="easy">${this.GN[k]}<br><small>A to Z</small></button>`,`<button class="btn sec" data-g="rocket" data-m="mix">${this.GN[k]}<br><small>Mix (random)</small></button>`]:[`<button class="btn sec" data-g="${k}">${this.GN[k]}</button>`]).join('')}</div><button class="ghost" id="rmBk">Back</button>`);
     $('#rmLv').onclick=e=>{const b=e.target.closest('button');if(!b)return;this.lvSel=b.dataset.l;$$('#rmLv button').forEach(x=>x.classList.toggle('on',x===b))};
-    $('#rmG').onclick=e=>{const b=e.target.closest('button');if(!b)return;this.create(b.dataset.g,this.lvSel)};
+    $('#rmG').onclick=e=>{const b=e.target.closest('button');if(!b)return;this.create(b.dataset.g,b.dataset.g==='rocket'?(b.dataset.m==='easy'?'easy':'medium'):this.lvSel)};
     $('#rmBk').onclick=()=>this.lobbyUI();
   },
   unmount(){
@@ -3164,7 +3178,7 @@ const Room={
     if(st.status==='go'&&st.startAt&&st.startAt!==this.lastStart&&!this.run)return this.begin();
     if(this.run)return this.lanes();
     const link=location.href.split('#')[0]+'#room='+this.code;
-    overlay(`<div class="big">🏠</div><div class="rmcode">${this.code}</div><div class="muted">${this.GN[this.gm]||''}${this.arc?' · '+((st.text||'').split(/[| ]/)[0]||'medium'):''}${this.rkm?' · '+((st.text==='easy'||st.text===this.AZ)?'A → Z':'Mix'):''}</div><button class="btn sec" id="rmCopy">📋 Copy invite link</button><ul id="rmList">${Object.entries(st.players).map(([id,p])=>`<li>${id===st.host?'👑':'🙂'} ${esc(p.n)}${id===this.me?' (you)':''}</li>`).join('')}</ul>${this.host?'<button class="btn" id="rmGo">▶ Start</button>':'<p class="muted">⏳</p>'}`);
+    overlay(`<div class="big">🏠</div><div class="rmcode">${this.code}</div><div class="muted">${this.GN[this.gm]||''}${this.arc?' · '+((st.text||'').split(/[| ]/)[0]||'medium'):''}${this.rkm?' · '+((st.text==='easy'||st.text===this.AZ)?'A to Z':'Mix'):''}</div><button class="btn sec" id="rmCopy">📋 Copy invite link</button><ul id="rmList">${Object.entries(st.players).map(([id,p])=>`<li>${id===st.host?'👑':'🙂'} ${esc(p.n)}${id===this.me?' (you)':''}</li>`).join('')}</ul>${this.host?'<button class="btn" id="rmGo">▶ Start</button>':'<p class="muted">⏳</p>'}`);
     $('#rmCopy').onclick=()=>{try{navigator.clipboard.writeText(link);toast('Link copied')}catch(e){toast(link)}};
     if(this.host)$('#rmGo').onclick=()=>this.start();
     if(this.sub===Star||this.sub===Car||this.rkm){const o=$('#ov');if(o){o.style.color='#e6e9ff';$$('#ov .rmcode').forEach(e=>e.style.color='#fff')}}
@@ -3224,7 +3238,7 @@ const Room={
   rkPress(k){
     if(!this.rkOn)return;k=String(k).toUpperCase();if(!/^[A-Z]$/.test(k))return;
     const t=$('#rkT');
-    if(k===this.rkOrd[this.rkIx]){this.rkIx++}else{this.rkEr++;if(t){t.classList.remove('bad');void t.offsetWidth;t.classList.add('bad')}}
+    if(k===this.rkOrd[this.rkIx]){this.rkIx++}else{this.rkEr++;if(t){t.classList.remove('bad');void t.offsetWidth;t.classList.add('bad');setTimeout(()=>t.classList.remove('bad'),320)}}
     this.rkDraw();
     if(this.rkIx>=26)return this.rkDone();
     const n=performance.now();
@@ -3242,6 +3256,91 @@ const Room={
   key(e){if(this.rkm){if(this.rkOn&&e.key&&e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();this.rkPress(e.key)}return}if(this.typer)this.typer.key(e);else if(this.arc&&this.sub&&this.sub.run&&this.sub.key)this.sub.key(e);else if(this.carm&&this.sub&&this.sub.key)this.sub.key(e)},
   stop(){clearInterval(this.cd);if(this.un){try{this.un()}catch(e){}this.un=null}if(this.bc){this.bc.close();this.bc=null}this.typer=null;this.run=false;this.lastStart=0;this.unmount()}
 };
+/* ---------- Alphabet Rocket (A to Z typing game, own leaderboard in Firestore collection "rocket") ---------- */
+const Rocket={
+  title:'Alphabet Rocket',help:'Press the letter shown, from A to Z, as fast as you can. Each mistake adds 2 seconds to your score.',
+  seoT:'A to Z Typing Test - Alphabet Rocket Typing Game | Chiku Type',
+  seoD:'Free A to Z typing test online. Type every letter from A to Z as fast as you can, beat your best time and climb the leaderboard. Alphabet typing game for beginners and kids.',
+  seoH:'A to Z typing test',
+  mode:'order',run:false,ix:0,err:0,t0:0,ord:[],
+  best(){const b=store.get('rkbest',{})||{};return b[this.mode]||null},
+  mk(){const a='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');if(this.mode==='mix')for(let i=25;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a},
+  init(){
+    this.stop();
+    $('#gHud').innerHTML='<div><b id="hRT">0.0</b><span>seconds</span></div><div><b id="hRD">0/26</b><span>letters</span></div><div><b id="hRE">0</b><span>mistakes</span></div><div><b id="hRB">-</b><span>best time</span></div>';
+    $('#gBody').innerHTML='<div class="arena rkA" id="arena" style="height:auto;min-height:540px"><div class="overlay" id="ov"></div><div class="rktrack"><div class="rkfill" id="rkF"></div><div class="rkrk" id="rkR">🚀</div></div><div class="rkp"><div class="rkt" id="rkT">A</div><div class="rkn" id="rkN"></div></div><div class="rktiles" id="rkTl"></div><div class="rkk" id="rkK"></div></div><div class="rklb" id="rkLb"></div>';
+    const tl=$('#rkTl');'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(c=>{const i=document.createElement('i');i.textContent=c;tl.appendChild(i)});
+    const k=$('#rkK');['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].forEach(r=>{const w=document.createElement('div');w.className='rkr';r.split('').forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.dataset.k=c;b.tabIndex=-1;b.onpointerdown=e=>{e.preventDefault();this.press(c)};w.appendChild(b)});k.appendChild(w)});
+    this.reset();this.menu();
+    const go=()=>{if(Games.cur===Rocket)this.lb()};
+    if(Board.whenReady)Board.whenReady(go);else go();
+  },
+  reset(){this.ord=this.mk();this.ix=0;this.err=0;this.t0=0;this.draw();this.hud()},
+  menu(t,m){
+    overlay(`<h3>${t||'Alphabet Rocket'}</h3><p class="muted" style="max-width:44ch;margin:0">${m||'Press the letter you see, from A to Z, as fast as you can. Each mistake adds 2 seconds.'}</p><div class="seg" id="rkMode">${[['order','A to Z'],['mix','Mix (random)']].map(([k,l])=>`<button data-m="${k}" class="${k===this.mode?'on':''}">${l}</button>`).join('')}</div><button class="btn" id="rkGo">Start</button>`);
+    $('#rkMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;this.mode=b.dataset.m;$$('#rkMode button').forEach(x=>x.classList.toggle('on',x===b));this.reset();this.lb()};
+    $('#rkGo').onclick=()=>this.start()},
+  start(){clearInterval(this.tm);this.reset();this.run=true;$('#ov').hidden=true},
+  hud(f){
+    const el=$('#hRT');if(!el)return;
+    const s=f!=null?f:this.t0?(performance.now()-this.t0)/1000:0;
+    el.textContent=s.toFixed(1);$('#hRD').textContent=this.ix+'/26';$('#hRE').textContent=this.err;
+    const b=this.best();$('#hRB').textContent=b?b.toFixed(1):'-'},
+  draw(){
+    const t=$('#rkT');if(!t)return;
+    const cur=this.ord[this.ix]||'✓';t.textContent=cur;
+    $$('#rkTl i').forEach(i=>{const p=this.ord.indexOf(i.textContent);i.className=p<this.ix?'d':p===this.ix?'c':''});
+    const pc=this.ix/26*100;$('#rkF').style.width=pc+'%';$('#rkR').style.left=pc+'%';
+    $$('#rkK button').forEach(b=>b.classList.toggle('nx',b.dataset.k===cur))},
+  press(c){
+    if(!this.run)return;c=String(c).toUpperCase();if(!/^[A-Z]$/.test(c))return;
+    if(!this.t0){this.t0=performance.now();clearInterval(this.tm);this.tm=setInterval(()=>this.hud(),100)}
+    const t=$('#rkT');
+    if(c===this.ord[this.ix]){clickSnd();this.ix++}
+    else{errSnd();this.err++;t.classList.remove('bad');void t.offsetWidth;t.classList.add('bad');setTimeout(()=>t.classList.remove('bad'),320)}
+    this.draw();this.hud();
+    if(this.ix>=26)this.done()},
+  done(){
+    this.run=false;clearInterval(this.tm);
+    const t=Math.round((performance.now()-this.t0)/10)/100,e=this.err;
+    const bs=store.get('rkbest',{})||{};const nb=!bs[this.mode]||t<bs[this.mode];if(nb){bs[this.mode]=t;store.set('rkbest',bs)}
+    const sc=t+e*2,st=sc<=30?3:sc<=50?2:1;this.hud(t);
+    overlay(`<h3 style="font-size:34px">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</h3><p class="muted" style="margin:0">${t.toFixed(2)}s · ${e} mistakes · ${Math.round(26/(26+e)*100)}% accuracy${nb?' · New best!':''}</p><div class="muted" id="rkSave"></div><button class="btn" id="rkAgain">Play again</button>`);
+    $('#rkAgain').onclick=()=>this.start();
+    this.save(t,e)},
+  async save(t,e){
+    const o=$('#rkSave'),say=x=>{if(o)o.textContent=x};
+    if(t<3)return;
+    if(!Board.db||!Board.uid){say('Log in to save your time to the leaderboard. ');if(o){const b=document.createElement('button');b.className='btn sec';b.textContent='Log in';b.onclick=()=>Auth.open();o.appendChild(b)}return}
+    const name=String(P.name||'').replace(/[<>]/g,'').trim().slice(0,24);
+    if(name.length<2){say('Set your name in Settings to join the leaderboard.');return}
+    const k=this.mode==='order'?'o':'m',ref=Board.db.doc('rocket/'+Board.uid);
+    try{
+      const sn=await ref.get(),cur=sn.exists?sn.data():{},old=cur[k+'t'];
+      const better=typeof old!=='number'||t<old,d={name};
+      if(better){d[k+'t']=t;d[k+'e']=e;d[k+'ts']=Date.now()}
+      await ref.set(d,{merge:true});
+      say(better?'Saved to the leaderboard!':'Your leaderboard time is still faster ('+old.toFixed(2)+'s).');
+      this.lb()}
+    catch(x){say('Could not save to the leaderboard.')}},
+  async lb(){
+    const el=$('#rkLb');if(!el)return;const m=this.mode,k=m==='order'?'o':'m';
+    el.innerHTML='<h3>Leaderboard · '+(m==='order'?'A to Z':'Mix')+'</h3><div class="muted" id="rkLm">Loading...</div>';
+    if(!Board.db){$('#rkLm').textContent='The leaderboard is not available right now.';return}
+    try{
+      const sn=await Board.db.collection('rocket').orderBy(k+'t').limit(20).get();
+      if(Games.cur!==Rocket||m!==this.mode||!$('#rkLb'))return;
+      const rows=sn.docs.map(d=>({id:d.id,...d.data()})).filter(r=>typeof r[k+'t']==='number');
+      if(!rows.length){$('#rkLm').textContent='No times yet. Be the first!';return}
+      $('#rkLm').outerHTML='<div style="overflow-x:auto"><table><tr><th>#</th><th>Name</th><th>Time (s)</th><th>Mistakes</th><th>Date</th></tr>'+rows.map((r,i)=>`<tr class="${Board.uid&&r.id===Board.uid?'me':''}"><td>${i<3?['🥇','🥈','🥉'][i]:i+1}</td><td>${esc(r.name||'Player')}</td><td class="tm">${r[k+'t'].toFixed(2)}</td><td>${r[k+'e']==null?'-':r[k+'e']}</td><td>${r[k+'ts']?new Date(r[k+'ts']).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'-'}</td></tr>`).join('')+'</table></div>'}
+    catch(x){const l=$('#rkLm');if(l)l.textContent='The leaderboard could not be loaded.'}},
+  key(e){
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(!this.run){if(e.key==='Enter'){const g=$('#rkGo')||$('#rkAgain');if(g){e.preventDefault();g.click()}}return}
+    if(e.key.length===1&&/[a-z]/i.test(e.key)){e.preventDefault();this.press(e.key)}},
+  stop(){this.run=false;clearInterval(this.tm)}
+};
+GAMEDEFS.push({id:'rocket',g:Rocket,d:'Type every letter from A to Z as fast as you can. Beat your best time and climb the leaderboard.',k:'rocket'});
 GAMEDEFS.push({id:'room',g:Room,d:'Create a room, pick a game, and invite friends with a code. Everyone starts together and you see live scores.',k:'room'});
 
 
@@ -3285,14 +3384,12 @@ hitKey=(function(prev){return function(ch){
 }})(hitKey);
 
 // games menu: icons only
-const GI={car:'🏎️',star:'🚀',rain:'🌧️',race:'🏁',bomb:'💣',room:'👥'};
+const GI={car:'🏎️',star:'🚀',rain:'🌧️',race:'🏁',bomb:'💣',rocket:'🔤',room:'👥'};
 Games.menu=function(){
   if(this.cur)this.cur.stop();this.cur=null;
   $('#gameMenu').hidden=false;$('#gameRun').hidden=true;
   const c=$('#gcards');c.innerHTML='';
   GAMEDEFS.forEach(d=>{const b=mk('button','gcard');b.innerHTML=`<span class="gi">${GI[d.id]||'🎮'}</span><h3>${esc(d.g.title)}</h3>`;b.onclick=()=>this.open(d.id);c.appendChild(b)});
-  // standalone game with its own page and leaderboard (real link so Google can crawl it)
-  const ar=mk('a','gcard');ar.href='/a-to-z-typing-test';ar.style.textDecoration='none';ar.innerHTML='<span class="gi">🔤</span><h3>A to Z Typing Test</h3>';c.appendChild(ar);
 };
 (()=>{const o=Games.open;Games.open=function(id){o.call(this,id);$('#gTitle').textContent=(GI[id]||'')+' '+this.cur.title}})();
 (()=>{const k=Games.key;Games.key=function(e){
@@ -3736,26 +3833,68 @@ Board.init=async function(){
 };
 Board.onUser=async function(u){
   const cfg=window.TYPEADDA_CONFIG||{};
-  this.user=u;this.uid=u?u.uid:null;this.email=u?u.email:'';this.admin=false;
+  this.user=u;this.uid=u?u.uid:null;this.email=u?u.email:'';this.admin=false;this.adminPending=false;
   if(u){
     this.admin=(cfg.adminEmails||[]).map(x=>x.toLowerCase()).includes((u.email||'').toLowerCase());
     if(!this.admin){try{this.admin=(await this.db.doc('admins/'+u.uid).get()).exists}catch(e){}}
+    if(this.admin&&cfg.adminOtp!==false&&this.otpUid!==u.uid){this.admin=false;this.adminPending=true;setTimeout(()=>AdminOtp.run(u),0)}
     try{Board.earlyReady&&Board.earlyReady(u)}catch(e){}
     await Sync.pull();
   }
   this.canWrite=!!u&&!this.blocked.has(this.uid);
   if(u&&this.blocked.has(this.uid))toast('Your account is blocked by the admin.');
-  $('#nav [data-v=admin]').hidden=!this.admin;
+  $('#nav [data-v=admin]').hidden=!(this.admin||this.adminPending);
   if(this.admin&&!this.adminOn){this.adminOn=true;const bad=()=>{};
     this.db.collection('verifyReq').limit(200).onSnapshot(x=>{this.reqs=new Map(x.docs.map(d=>[d.id,d.data()]));this.changed()},bad);
     this.db.collection('collegeReq').limit(300).onSnapshot(x=>{this.collReqs=new Map(x.docs.map(d=>[d.id,d.data()]));this.changed()},bad);
     this.db.collection('users').limit(1000).onSnapshot(x=>{this.users=new Map(x.docs.map(d=>[d.id,d.data()]));this.changed()},bad);
   }
-  if(Auth.adminIntent&&u){Auth.adminIntent=false;if(this.admin){show('admin');toast('Admin panel opened')}else if(this.college){show('admin');toast('College panel opened')}else toast('This account is not an admin')}
+  if(Auth.adminIntent&&u&&!this.adminPending){Auth.adminIntent=false;if(this.admin){show('admin');toast('Admin panel opened')}else if(this.college){show('admin');toast('College panel opened')}else toast('This account is not an admin')}
   updateChip();this.changed();if(u&&P.name&&this.canWrite)this.submit();
 };
 updateChip=function(){$('#chip').textContent=!Board.uid?'Login / Register':(P.name||Board.email||'Profile')};
 $('#chip').onclick=()=>{if(!Board.uid)Auth.open();else show('profile')};
+
+// admin OTP: first login on a new device needs an emailed code (checked by /api/admin-otp, then the device is remembered)
+const AdminOtp={
+  K:'ct_admdev',
+  base:()=>/(^|\.)chikutype\.com$/.test(location.hostname)?'':'https://chikutype.com', // localhost / other hosts use the live OTP server
+  dev(){try{return localStorage.getItem(this.K)||''}catch(e){return ''}},
+  async api(action,extra){
+    const u=Board.auth&&Board.auth.currentUser;if(!u)return{error:'auth'};
+    try{
+      const r=await fetch(this.base()+'/api/admin-otp',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await u.getIdToken()},body:JSON.stringify(Object.assign({action,device:this.dev()},extra||{}))});
+      let j={};try{j=await r.json()}catch(e){}
+      if(!r.ok&&!j.error)j.error='server';return j}
+    catch(e){return{error:'network'}}},
+  unlock(){Board.otpUid=Board.uid;closeModals();Board.onUser(Board.auth.currentUser)},
+  skip(){toast('Admin OTP is not set up on the server yet, so it was skipped. Follow the setup notes.');this.unlock()},
+  async run(u,manual){
+    if(this.busy||!u)return;this.busy=true;
+    try{
+      const s=await this.api('status');
+      if(s.trusted){this.unlock();return}
+      if(s.error==='not_configured'){this.skip();return}
+      if(s.error){toast('Could not reach the admin verification service');return}
+      if(!manual||!this.sentAt||Date.now()-this.sentAt>6e5)await this.send();else this.show()}
+    finally{this.busy=false}},
+  show(msg){openModal('mOtp');if(msg)$('#oInfo').textContent=msg;$('#oMsg').textContent='';$('#oCode').value='';setTimeout(()=>$('#oCode').focus(),50)},
+  cool(n){const b=$('#oResend');clearInterval(this.ct);b.disabled=true;b.textContent='Resend in '+n+'s';this.ct=setInterval(()=>{n--;if(n<=0){clearInterval(this.ct);b.disabled=false;b.textContent='Send a new code'}else b.textContent='Resend in '+n+'s'},1000)},
+  async send(){
+    const j=await this.api('send');
+    if(j.ok){this.sentAt=Date.now();this.show('We emailed a 6-digit code to '+j.to+'. This device is not recognised yet.');this.cool(30);return}
+    if(j.error==='wait'){this.show('A code was sent a moment ago. Enter it, or wait '+j.wait+'s to request a new one.');this.cool(j.wait);return}
+    if(j.error==='not_configured'){this.skip();return}
+    this.show(j.error==='limit'?'Too many codes requested. Try again in an hour.':j.error==='mail'?'The code email could not be sent. Check the mail settings on the server.':'Could not send the code. Please try again.')},
+  async verify(){
+    const code=$('#oCode').value.trim();if(!/^\d{6}$/.test(code)){$('#oMsg').textContent='Enter the 6-digit code';return}
+    $('#oGo').disabled=true;const j=await this.api('verify',{code});$('#oGo').disabled=false;
+    if(j.ok&&j.device){try{localStorage.setItem(this.K,j.device)}catch(e){}this.unlock();toast('Device verified');return}
+    $('#oMsg').textContent=j.error==='wrong'?'Wrong code. '+j.left+' tries left.':j.error==='expired'?'This code has expired. Send a new one.':j.error==='locked'?'Too many wrong tries. Send a new code.':'Could not verify. Please try again.'}
+};
+$('#oGo').onclick=()=>AdminOtp.verify();$('#oResend').onclick=()=>AdminOtp.send();
+$('#oCode').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6)};$('#oCode').onkeydown=e=>{if(e.key==='Enter')AdminOtp.verify()};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#nav [data-v=admin]');if(b&&Board.adminPending){e.preventDefault();e.stopPropagation();AdminOtp.run(Board.user,true)}},true);
 
 // auth modal
 const Auth={mode:'login',pendingName:'',adminIntent:false,
@@ -4495,7 +4634,7 @@ updateChip=function(){const c=$('#chip');
 $('#chip').onclick=()=>{if(!Board.uid)Auth.open();else if(isCollAdmin())show('admin');else show('profile')};
 function applyRoleUI(){
   const ev=$('#nav [data-v=events]');if(ev)ev.hidden=!canEvents();
-  const ad=$('#nav [data-v=admin]');if(ad){ad.hidden=!(Board.admin||Board.college);ad.textContent=isCollAdmin()?'College Panel':'Admin'}
+  const ad=$('#nav [data-v=admin]');if(ad){ad.hidden=!(Board.admin||Board.college||Board.adminPending);ad.textContent=isCollAdmin()?'College Panel':Board.adminPending?'Admin (verify)':'Admin'}
   applyFootLinks();
   if(view==='events'&&!canEvents())show('type');
 }
@@ -7594,7 +7733,7 @@ UserPage.route();
           links=(co.id==='en'?LESSONS:HLESS.filter(l=>hAltOk(co.id,l))).map(l=>[lSlug(co.id,l),co.id==='en'?l.title:hT(l)])}}
     }else{
       if(m.length===1)links=GAMEDEFS.map(x=>['/games/'+slug(x.g.title),x.g.title]);
-      else{const g=gDef();if(!g)return;t=g.g.title+' - Free Online Typing Game | '+n;d=g.d;h=g.g.title+' typing game';links=[['/games','All typing games']]}}
+      else{const g=gDef();if(!g)return;t=g.g.seoT||g.g.title+' - Free Online Typing Game | '+n;d=g.g.seoD||g.d;h=g.g.seoH||g.g.title+' typing game';links=[['/games','All typing games']]}}
     if(t){const cu=base+location.pathname.replace(/\/+$/,'');
       document.title=t;metaSet('meta[name=description]','name','description',d);metaSet('meta[property="og:title"]','property','og:title',t);metaSet('meta[property="og:description"]','property','og:description',d);
       let c=$('link[rel=canonical]');if(!c){c=document.createElement('link');c.rel='canonical';document.head.appendChild(c)}c.href=cu}

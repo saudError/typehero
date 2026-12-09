@@ -1,0 +1,53 @@
+ADMIN OTP SETUP (Chiku Type)
+============================
+Kya hoga: admin kisi NAYE device/browser se login karega to email par 6 digit code aayega.
+Code sahi dalne ke baad wo device yaad rakh liya jata hai (10 devices tak), us device par dobara OTP nahi poochega.
+Browser data clear karne ya naye browser/device par phir se OTP aayega.
+
+1) FILES (project ke root me)
+   - api/admin-otp.js      (naya folder/file)
+   - package.json          (agar pehle se hai to sirf dono "dependencies" add karo: firebase-admin, nodemailer)
+   - index.html            (replace)
+
+2) FIREBASE SERVICE ACCOUNT KEY
+   Firebase Console > Project settings > Service accounts > "Generate new private key" > JSON file download hogi.
+   Ye file kisi ko mat dena, GitHub par mat daalna.
+
+3) GMAIL APP PASSWORD (OTP email bhejne ke liye)
+   Google Account > Security > 2-Step Verification ON karo > App passwords > naya password banao (16 letters).
+   (Gmail ke bajay Brevo/Zoho/koi bhi SMTP use kar sakte ho, bas SMTP_HOST/PORT badal do.)
+
+4) VERCEL ENVIRONMENT VARIABLES
+   Vercel > Project > Settings > Environment Variables (Production), ye daalo:
+     FIREBASE_SERVICE_ACCOUNT = (downloaded JSON file ka POORA content paste karo)
+     SMTP_HOST   = smtp.gmail.com
+     SMTP_PORT   = 465
+     SMTP_USER   = aapka-gmail@gmail.com
+     SMTP_PASS   = (Gmail App Password)
+     MAIL_FROM   = Chiku Type <aapka-gmail@gmail.com>     (optional)
+     OTP_SECRET  = koi bhi lamba random text                 (optional, par daalna behtar hai)
+     ADMIN_EMAILS = xorinta@gmail.com                        (optional; default yahi hai)
+     ALLOWED_ORIGINS = (optional) extra origins, comma se alag
+   Variables daalne ke baad REDEPLOY karna zaroori hai.
+
+5) FIRESTORE RULES
+   Neeche wale 2 block apne rules me (match /databases/{database}/documents { ... } ke andar) add karo.
+   Ye OTP data ko browser se bilkul band rakhte hain (server Admin SDK se rules ke bina access karta hai):
+
+     match /adminOtp/{d}     { allow read, write: if false; }
+     match /adminDevices/{d} { allow read, write: if false; }
+
+6) TEST
+   Incognito window me admin se login karo > email me code aayega > code dalo > Admin panel khul jayega.
+   Dobara usi incognito window me login karoge to OTP nahi aayega (jab tak browser data clear na ho).
+
+NOTES
+- localhost par bhi OTP aata hai. Local page live server (chikutype.com/api/admin-otp) se OTP leta hai, isliye local test ke liye bhi
+  live site par ye setup poora hona chahiye. Har origin (localhost, chikutype.com) ka device alag yaad rakha jata hai.
+  Dusre domain ya port se test karna ho to Vercel env me ALLOWED_ORIGINS = https://example.com,http://localhost:3000 jaisa daalo.
+- Agar server me OTP setup nahi hai (env variables missing), admin ko lock nahi kiya jata: ek message aata hai ki OTP skip hua.
+  Setup poora hote hi OTP chalu ho jata hai.
+- OTP band karna ho to index.html me  adminOtp:true  ko  adminOtp:false  kar do.
+- Limits: har 30 second me 1 code, ghante me 5 code, har code 10 minute valid, 5 galat try ke baad code lock.
+- Ye OTP admin PANEL ko nayi device par lock karta hai. Aapke Firestore rules admin ko email se pehchante hain,
+  isliye Google/email password ko strong rakho aur apne Google account me 2-Step Verification ON rakho.

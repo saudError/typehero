@@ -1,0 +1,28 @@
+// Firebase Console > Firestore Database > Rules me, apne maujooda
+//   match /databases/{database}/documents { ... }
+// ke ANDAR (baaki rules ke saath) ye block add karo. Pehle se jo rules hain unhe mat hatao.
+
+    // Alphabet Rocket leaderboard
+    match /rocket/{uid} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','ot','oe','ots','mt','me','mts'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 24
+        // A to Z mode
+        && (!('ot' in request.resource.data) || (
+              request.resource.data.ot is number && request.resource.data.ot >= 3 && request.resource.data.ot <= 900
+              && request.resource.data.oe is int && request.resource.data.oe >= 0 && request.resource.data.oe <= 500
+              && request.resource.data.ots is int))
+        // Mix mode
+        && (!('mt' in request.resource.data) || (
+              request.resource.data.mt is number && request.resource.data.mt >= 3 && request.resource.data.mt <= 900
+              && request.resource.data.me is int && request.resource.data.me >= 0 && request.resource.data.me <= 500
+              && request.resource.data.mts is int))
+        // time sirf behtar (kam) ho sakta hai, badh nahi sakta
+        && (resource == null || !('ot' in resource.data) || request.resource.data.ot <= resource.data.ot)
+        && (resource == null || !('mt' in resource.data) || request.resource.data.mt <= resource.data.mt);
+      allow delete: if false;
+    }

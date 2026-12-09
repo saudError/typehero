@@ -9,10 +9,6 @@
   },
   "rewrites": [
     {
-      "source": "/a-to-z-typing-test",
-      "destination": "/a-to-z-typing-test.html"
-    },
-    {
       "source": "/lessons",
       "destination": "/index.html"
     },
@@ -67,8 +63,23 @@
   ],
   "redirects": [
     {
+      "source": "/alphabet-rocket",
+      "destination": "/games/alphabet-rocket",
+      "permanent": true
+    },
+    {
       "source": "/alphabet-rocket.html",
-      "destination": "/a-to-z-typing-test",
+      "destination": "/games/alphabet-rocket",
+      "permanent": true
+    },
+    {
+      "source": "/a-to-z-typing-test.html",
+      "destination": "/games/alphabet-rocket",
+      "permanent": true
+    },
+    {
+      "source": "/a-to-z-typing-test",
+      "destination": "/games/alphabet-rocket",
       "permanent": true
     },
     {
