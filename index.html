@@ -3865,8 +3865,17 @@ const AdminOtp={
     try{
       const r=await fetch(this.base()+'/api/admin-otp',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await u.getIdToken()},body:JSON.stringify(Object.assign({action,device:this.dev()},extra||{}))});
       let j={};try{j=await r.json()}catch(e){}
-      if(!r.ok&&!j.error)j.error='server';return j}
+      if(!r.ok){if(!j.error)j.error='server';j.http=r.status}return j}
     catch(e){return{error:'network'}}},
+  fail(s){
+    const h=s.http,host=location.hostname;
+    const m=s.error==='network'?'The browser could not connect to '+(this.base()||location.origin)+'/api/admin-otp. Check your internet connection. If you are testing on '+host+', the live site must already have the latest api/admin-otp.js deployed (it adds the CORS permission), then try again.'
+      :h===404?'The OTP API was not found (HTTP 404). Upload api/admin-otp.js to the api folder of the live project, redeploy on Vercel and try again.'
+      :h===500||h===502||h===504?'The OTP server crashed (HTTP '+h+'). Most likely package.json is missing the firebase-admin and nodemailer dependencies, or FIREBASE_SERVICE_ACCOUNT is not valid JSON. Open Vercel > Logs for the exact error.'
+      :h===401?'The server did not accept your login session (HTTP 401). Log out, log in again and retry.'
+      :h===403?'This account is not allowed to use the admin panel (HTTP 403).'
+      :'Could not reach the admin verification service ('+(s.error||'unknown')+(h?', HTTP '+h:'')+').';
+    $('#iTitle').textContent='Admin verification failed';$('#iBody').textContent=m;openModal('mInfo')},
   unlock(){Board.otpUid=Board.uid;closeModals();Board.onUser(Board.auth.currentUser)},
   skip(){toast('Admin OTP is not set up on the server yet, so it was skipped. Follow the setup notes.');this.unlock()},
   async run(u,manual){
@@ -3875,7 +3884,7 @@ const AdminOtp={
       const s=await this.api('status');
       if(s.trusted){this.unlock();return}
       if(s.error==='not_configured'){this.skip();return}
-      if(s.error){toast('Could not reach the admin verification service');return}
+      if(s.error){this.fail(s);return}
       if(!manual||!this.sentAt||Date.now()-this.sentAt>6e5)await this.send();else this.show()}
     finally{this.busy=false}},
   show(msg){openModal('mOtp');if(msg)$('#oInfo').textContent=msg;$('#oMsg').textContent='';$('#oCode').value='';setTimeout(()=>$('#oCode').focus(),50)},
@@ -3885,7 +3894,8 @@ const AdminOtp={
     if(j.ok){this.sentAt=Date.now();this.show('We emailed a 6-digit code to '+j.to+'. This device is not recognised yet.');this.cool(30);return}
     if(j.error==='wait'){this.show('A code was sent a moment ago. Enter it, or wait '+j.wait+'s to request a new one.');this.cool(j.wait);return}
     if(j.error==='not_configured'){this.skip();return}
-    this.show(j.error==='limit'?'Too many codes requested. Try again in an hour.':j.error==='mail'?'The code email could not be sent. Check the mail settings on the server.':'Could not send the code. Please try again.')},
+    if(j.error==='network'||j.http===404||j.http===500||j.http===502){this.fail(j);return}
+    this.show(j.error==='limit'?'Too many codes requested. Try again in an hour.':j.error==='mail'?'The code email could not be sent. Check the mail settings on the server (SMTP_USER, SMTP_PASS).':'Could not send the code. Please try again.')},
   async verify(){
     const code=$('#oCode').value.trim();if(!/^\d{6}$/.test(code)){$('#oMsg').textContent='Enter the 6-digit code';return}
     $('#oGo').disabled=true;const j=await this.api('verify',{code});$('#oGo').disabled=false;
