@@ -888,6 +888,7 @@ window.TYPEADDA_CONFIG={
         <p class="muted" id="vStatus" style="margin-bottom:12px"></p>
         <div id="vForm">
           <label style="position:relative;display:block;margin-bottom:12px">Select your college / institute / university<input class="field" id="pCollege" maxlength="90" placeholder="Search your college, institute or university" autocomplete="off" style="max-width:none"><div class="clist" id="cList" hidden></div></label>
+          <p class="note" id="newColNote" hidden style="margin:-4px 0 12px;color:var(--accent);font-weight:600">🆕 This college is not in our list. Just upload your ID card below and send. Admin will add your college and verify you together, no separate request needed.</p>
           <p class="note" style="margin-bottom:10px">Upload a clear photo of your college ID card. Name, photo and college name should be visible. Cover your ID number or any Aadhaar number. Only the site admin can see it, and it is deleted after review.</p>
           <input type="file" id="idFile" accept="image/*" class="field">
           <img class="idprev" id="idPrev" alt="ID preview" hidden>
@@ -1930,10 +1931,13 @@ const GC=(()=>{
       const d=L<mn?mn-L:L-mx;if(d<bd){bd=d;best=c}}
     if(best.length>mx){best=best.slice(0,mx+1);const k=best.lastIndexOf(' ');best=(k>2?best.slice(0,k):best.slice(0,mx)).replace(/[ ,:;]+$/,'')}
     return best}
+  /* Car Racing text: sentences only, all small letters (no capitals, no colon) so typing is easy and fast */
   function passage(kind){kind=kind||R(['story','essay','news']);
-    if(kind==='story')return story(2);
-    if(kind==='essay')return essay(2);
-    return [news(),news(),news(),news()].map(x=>x+'.').join(' ')}
+    let t;
+    if(kind==='story')t=story(2);
+    else if(kind==='essay')t=essay(2);
+    else t=[news(),news(),news(),news()].map(x=>x+'.').join(' ');
+    return t.toLowerCase().replace(/:/g,'').replace(/\s+/g,' ').trim()}
   /* ---- quotes: no repeats until the whole bank has been shown ---- */
   const gcd=(a,b)=>b?gcd(b,a%b):a;
   function seq(key,N){
@@ -2128,7 +2132,7 @@ const Bomb={
 
 /* --- Star Typer: ZType-style space shooter (canvas) --- */
 const Star={
-  title:'Star Typer',help:'Enemy ships carry short sentences and news headlines. Type one to lock on and blast it. Space counts as a key. Backspace releases the lock.',
+  title:'Star Typer',help:'Every ship carries one small-letter word. Type it to lock on and blast it. Now and then a big word appears and splits into separate letters: shoot every letter. Backspace releases the lock.',
   COL:['#4de1ff','#ff5d9e','#ffb347','#b36bff'],SZ:[16,19,23,42],
   init(){
     this.stop();
@@ -2137,7 +2141,7 @@ const Star={
     Object.assign(this,{ens:[],bul:[],par:[],rg:[],run:false,tm:0,ang:0,fl:0,sk:0,bn:null,tg:null,score:0,hull:100,wave:0});
     this.fit();this._rs=()=>this.fit();window.addEventListener('resize',this._rs);
     this.last=performance.now();this.raf=requestAnimationFrame(t=>this.loop(t));
-    this.menu('Star Typer','Ships descend carrying sentences and news headlines. Type one to lock on and shoot it down. Let one reach your line and your hull takes damage. Every 5th wave brings a boss with a long sentence.','Launch');
+    this.menu('Star Typer','Ships descend carrying small-letter words. Type a word to lock on and shoot it down, one word at a time. Sometimes a big word appears and breaks into separate letters, so shoot every letter before it reaches your line. Every 5th wave brings a boss with a long word.','Launch');
   },
   fit(){
     const a=$('#arena'),cv=$('#starCv');if(!a||!cv)return;
@@ -2156,19 +2160,38 @@ const Star={
     this.bw=this.wave%5===0;this.left=5+this.wave*2+(this.bw?1:0);this.sp=1;this.wt=1.8;
     this.bn={t:2,s:this.bw?'BOSS WAVE '+this.wave:'WAVE '+this.wave};this.hud();
   },
-  spawn(boss){
-    const used=new Set(this.ens.map(x=>x.w[0])),w0=this.wave>>1,d=Math.round((this.f-1)*1.5);
-    const capN=Math.max(16,Math.floor((this.W-44)/10.6)),capB=Math.max(16,Math.floor((this.W-44)/12.4)),lo=Math.min(capN-8,Math.max(14,14+w0*3+d*3)),hi=Math.min(capN,lo+9);
+  /* big words that split into separate letters (all small letters) */
+  BIG:['keyboard','computer','practice','accuracy','typing','strength','discipline','knowledge','education','beautiful','mountain','festival','question','elephant','adventure','blackboard','chocolate','telephone','dictionary','happiness','classroom','vegetable','umbrella','butterfly','sunshine','wonderful','important','together','tomorrow','challenge','champion','notebook','calendar','hospital','airplane','medicine','exercise','building','birthday','friendship','celebrate','powerful','creative','patience','mystery','universe','rainbow','treasure','lightning','waterfall','telescope','submarine','pyramid','sapphire','harmony','fantastic','gratitude','excellent'],
+  smallWord(){ // one easy small-letter word, a little longer as the waves go up
+    const w0=this.wave,mx=w0<3?5:w0<6?6:w0<9?7:8,mn=w0<2?3:w0<5?4:5;
+    let pl=GWORDS.filter(x=>x.length>=mn&&x.length<=mx&&/^[a-z]+$/.test(x));if(!pl.length)pl=GWORDS;
+    return pick(pl).toLowerCase()},
+  spawn(boss,split){
+    const used=new Set(this.ens.filter(x=>!x.mom).map(x=>x.w[0]));
+    if(split){ // big word: shows the whole word for a moment, then breaks into letters
+      const w=pick(this.BIG),W=this.W,n=w.length,gap=Math.min(46,(W-70)/Math.max(1,n-1)),bx=Math.max(35+(n-1)*gap/2,Math.min(W-35-(n-1)*gap/2,70+rnd(Math.max(10,W-140))));
+      this.ens.push({w,n:0,k:3,s:this.SZ[2],c:'#ffd84d',mom:true,gap,bx,x:bx,y:48,t:0,amp:0,fq:1,vy:0,age:0});
+      return}
     let w,i=0;
-    do{w=String(WS.l?WS.w():boss?GC.fit(Math.max(12,capB-14),capB,true):GC.fit(lo,hi,true)).toLowerCase()}while(used.has(w[0])&&++i<40);
-    const k=boss?3:w.length<=14?0:w.length<=24?1:2;
+    do{w=String(WS.l?WS.w():boss?pick(this.BIG):this.smallWord()).toLowerCase()}while(used.has(w[0])&&++i<40);
+    const k=boss?3:w.length<=4?0:w.length<=6?1:2;
     this.ens.push({w,n:0,k,s:this.SZ[k],c:this.COL[k],boss,bx:70+rnd(Math.max(10,this.W-140)),x:0,y:-50,t:Math.random()*6,amp:10+rnd(26),fq:.7+Math.random(),vy:(boss?.55:1)*(22+this.wave*4+rnd(10))*this.f});
+  },
+  splitWord(m){ // the big word breaks into one ship per letter
+    m.gone=true;this.ens=this.ens.filter(x=>x!==m);
+    const w=m.w,n=w.length,grp={left:n,word:w};
+    for(let i=0;i<n;i++){const bx=m.bx+(i-(n-1)/2)*m.gap;
+      this.ens.push({w:w[i],n:0,k:0,s:this.SZ[0],c:'#ffd84d',grp,bx,x:bx,y:m.y+10,t:Math.random()*6,amp:5,fq:.7+Math.random(),vy:(20+this.wave*3+rnd(8))*this.f,let:1})}
+    this.boom(m.x,m.y,m.c,45,240);this.rg.push({x:m.x,y:m.y,r:m.s*.5,sp:300,l:.45,c:m.c});this.fl=Math.max(this.fl,.15);
+    this.bn={t:1.2,s:'SPLIT! '+w.length+' LETTERS'};S.keySnd&&beep(520,.15,.07);
   },
   boom(x,y,c,n,sp){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=sp*(.25+Math.random());this.par.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.5+Math.random()*.6,ml:1.1,c:Math.random()<.3?'#fff':c,r:1+Math.random()*2.5})}},
   kill(e){
     e.gone=true;this.ens=this.ens.filter(x=>x!==e);
     this.boom(e.x,e.y,e.c,e.boss?90:30,e.boss?330:210);this.rg.push({x:e.x,y:e.y,r:e.s*.5,sp:e.boss?420:260,l:.45,c:e.c});
-    this.sk=Math.max(this.sk,e.boss?16:6);this.score+=e.w.length*5;S.keySnd&&beep(e.boss?70:120,.2,.08);this.hud();
+    this.sk=Math.max(this.sk,e.boss?16:6);this.score+=e.w.length*5;S.keySnd&&beep(e.boss?70:120,.2,.08);
+    if(e.grp&&--e.grp.left<=0){this.score+=e.grp.word.length*15;this.bn={t:1.4,s:'WORD COMPLETE: '+e.grp.word}}
+    this.hud();
   },
   hud(){
     const w=this.play>1?Math.round(this.typed/5/(this.play/60)):0,s=(i,v)=>{const e=$('#'+i);if(e)e.textContent=v};
@@ -2195,12 +2218,14 @@ const Star={
     this.play+=dt;this.hc+=dt;if(this.hc>.5){this.hc=0;this.hud()}
     const sx=W/2,sy=H-46;let ta=0;if(this.tg)ta=Math.atan2(this.tg.x-sx,sy-this.tg.y);this.ang+=(ta-this.ang)*Math.min(1,dt*12);
     if(this.left>0&&(this.sp-=dt)<=0&&this.ens.length<Math.min(9,3+this.wave+Math.round(this.f-1))){
-      this.spawn(this.bw&&this.left===1);this.left--;this.sp=Math.max(.45,(2.3-this.wave*.13)/this.f)+Math.random()*.7/this.f}
+      const boss=this.bw&&this.left===1;this.spawn(boss,!boss&&!WS.l&&this.wave>=2&&!this.ens.some(x=>x.mom||x.grp)&&Math.random()<.2);this.left--;this.sp=Math.max(.45,(2.3-this.wave*.13)/this.f)+Math.random()*.7/this.f}
     for(const e of this.ens.slice()){
+      if(e.mom){e.age+=dt;e.t+=dt;e.x=e.bx+Math.sin(e.t*9)*(e.age>1.1?3:0);if(e.age>1.7)this.splitWord(e);continue}
       e.t+=dt;e.y+=e.vy*dt;e.x=Math.max(30,Math.min(W-30,e.bx+Math.sin(e.t*e.fq)*e.amp));
       if(e.y>H-92&&!e.fin){
         e.gone=true;this.ens=this.ens.filter(x=>x!==e);if(this.tg===e)this.tg=null;
-        this.hull-=e.boss?40:20;this.combo=0;this.fl=1;this.sk=16;this.boom(e.x,e.y,'#ff4d6a',34,220);errSnd();this.hud();
+        if(e.grp)e.grp.left--;
+        this.hull-=e.boss?40:e.let?10:20;this.combo=0;this.fl=1;this.sk=16;this.boom(e.x,e.y,'#ff4d6a',34,220);errSnd();this.hud();
         if(this.hull<=0)return this.over()}
     }
     this.bul=this.bul.filter(b=>{
@@ -2215,7 +2240,7 @@ const Star={
     if(e.key==='Backspace'||e.key==='Escape'){e.preventDefault();if(this.tg){this.tg.n=0;this.tg=null;this.combo=0}return}
     if(e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1)return;e.preventDefault();
     const c=e.key.toLowerCase();
-    if(!this.tg)this.tg=this.ens.filter(x=>!x.fin&&x.n===0&&x.w[0]===c).sort((a,b)=>b.y-a.y)[0]||null;
+    if(!this.tg)this.tg=this.ens.filter(x=>!x.mom&&!x.fin&&x.n===0&&x.w[0]===c).sort((a,b)=>b.y-a.y)[0]||null;
     const t=this.tg;
     if(t&&t.w[t.n]===c){
       t.n++;this.typed++;this.combo++;this.score+=10*(1+Math.min(this.combo,30)*.1);clickSnd();
@@ -2241,7 +2266,7 @@ const Star={
     c.font=(e.k===3?'700 20px ':'600 17px ')+'ui-monospace,Menlo,Consolas,monospace';c.textBaseline='middle';c.textAlign='left';
     const w1=c.measureText(e.w).width,wt=c.measureText(e.w.slice(0,e.n)).width,x0=Math.max(14,Math.min(this.W-w1-14,e.x-w1/2)),y0=e.y+s+8;
     this.rr(c,x0-8,y0,w1+16,26,8);c.fillStyle='rgba(5,8,28,.85)';c.fill();c.strokeStyle=e===this.tg?'#ffd84d':'rgba(255,255,255,.25)';c.lineWidth=e===this.tg?2:1;c.stroke();
-    c.fillStyle='#4dff9f';c.fillText(e.w.slice(0,e.n),x0,y0+14);c.fillStyle='#fff';c.fillText(e.w.slice(e.n),x0+wt,y0+14);
+    c.fillStyle='#4dff9f';c.fillText(e.w.slice(0,e.n),x0,y0+14);c.fillStyle=e.mom?'#ffd84d':'#fff';c.fillText(e.w.slice(e.n),x0+wt,y0+14);
   },
   draw(){
     const c=this.cx,W=this.W,H=this.H;if(!c)return;
@@ -2351,7 +2376,7 @@ function drawSuperCar(c,x,y,sc,m,wa,o){
 }
 
 const Car={
-  title:'Car Racing',help:'Type a short story, essay or news bulletin. Every correct letter drives your supercar. Wrong keys do not move you.',
+  title:'Car Racing',help:'Type the sentences in small letters. Every correct letter drives your supercar. Wrong keys do not move you.',
   K:46,
   init(){
     this.stop();
@@ -2727,7 +2752,7 @@ const Car={
 
 /* --- games menu --- */
 const GAMEDEFS=[
-  {id:'car',g:Car,d:'Supercar race. Type a story, essay or news bulletin: every correct letter drives your car against 3 random players.',k:'car'},
+  {id:'car',g:Car,d:'Supercar race. Type easy small-letter sentences: every correct letter drives your car against 3 random players.',k:'car'},
   {id:'star',g:Star,d:'Blast enemy ships by typing the sentences and headlines they carry. Waves, bosses and combos.',k:'star'}
 ];
 const Games={cur:null,
@@ -2971,7 +2996,12 @@ function renderAdmin(){
   for(const [id,r] of Board.reqs){
     const c=mk('div','card');
     const h=mk('h3','',r.name||'Unnamed');c.appendChild(h);
-    c.appendChild(mk('p','muted','Claims college: '+(r.college||'-')));
+    const cid0=r.collegeId||slug(r.college||'');
+    const isNew=!!(Board.collLoaded||Board.colleges.size)&&!Board.colleges.has(cid0);
+    let nameIn=null;
+    if(isNew){c.appendChild(mk('p','muted','🆕 New college, not in your list yet. Check the spelling below. It is added to the college list when you approve.'));
+      nameIn=mk('input','field');nameIn.style.maxWidth='none';nameIn.value=r.college||'';c.appendChild(nameIn)}
+    else c.appendChild(mk('p','muted','Claims college: '+(r.college||'-')));
     const img=mk('img','idprev');img.alt='Student ID';img.src=r.img||'';img.style.maxHeight='320px';c.appendChild(img);
     const chips=mk('div','seg');chips.style.margin='10px 0 6px';
     const rm=mk('textarea','field');rm.rows=2;rm.style.maxWidth='none';rm.placeholder='Remark for the student. Required when rejecting: what is wrong with the ID?';
@@ -2979,7 +3009,14 @@ function renderAdmin(){
     c.append(chips,rm);
     const a=mk('div','ractions');
     const ok=mk('button','btn','Approve'),no=mk('button','btn sec','Reject');
-    ok.onclick=async()=>{try{await Board.db.doc('verified/'+id).set({ok:true,college:(Board.colleges.get(r.collegeId||slug(r.college||''))||{}).name||r.college,collegeId:r.collegeId||slug(r.college||''),name:r.name,username:r.username||'',remark:rm.value.trim(),ts:Date.now()});await Board.db.doc('verifyReq/'+id).delete();toast('Approved')}catch(e){toast('Failed: '+((e&&e.code)||'error'))}};
+    ok.onclick=async()=>{try{
+      let cid=cid0,cn=(Board.colleges.get(cid0)||{}).name||r.college;
+      if(isNew){const t=(nameIn.value||'').trim();if(t.length<3){toast('Write the college name');return}
+        cid=slug(t);const ex=Board.colleges.get(cid);cn=ex?ex.name:t;
+        if(!ex)await Board.db.doc('colleges/'+cid).set({name:cn,ts:Date.now()});
+        await Board.db.doc('collegeReq/'+cid).delete().catch(()=>{})}
+      await Board.db.doc('verified/'+id).set({ok:true,college:cn,collegeId:cid,name:r.name,username:r.username||'',remark:rm.value.trim(),ts:Date.now()});
+      await Board.db.doc('verifyReq/'+id).delete();toast(isNew?'Approved and college added':'Approved')}catch(e){toast('Failed: '+((e&&e.code)||'error'))}};
     no.onclick=async()=>{const t=rm.value.trim();if(!t){toast('Write a remark: what is wrong?');return}try{await Board.db.doc('verified/'+id).set({ok:false,remark:t,college:r.college||'',collegeId:r.collegeId||slug(r.college||''),name:r.name||'',username:r.username||'',ts:Date.now()});await Board.db.doc('verifyReq/'+id).delete();toast('Rejected')}catch(e){toast('Failed: '+((e&&e.code)||'error'))}};
     a.append(ok,no);c.appendChild(a);l.appendChild(c);
   }
@@ -3756,13 +3793,13 @@ const allColleges=()=>{const m=new Map();if(!Board.cloud||!Board.colleges||!Boar
     const all=allColleges(),hits=all.filter(n=>norm(n).includes(q)).slice(0,8);
     box.innerHTML='';
     hits.forEach(n=>{const d=mk('div','',n);d.onmousedown=e=>{e.preventDefault();inp.value=n;box.hidden=true};box.appendChild(d)});
-    if(!all.some(n=>norm(n)===q)&&q.length>=3){const d=mk('div','rq','➕ Not listed? Request to add "'+inp.value.trim()+'"');
-      d.onmousedown=async e=>{e.preventDefault();box.hidden=true;const name=inp.value.trim();
-        if(!Board.db||!Board.uid){toast('Sign in to send a request');return}
-        try{await Board.db.doc('collegeReq/'+slug(name)).set({name,by:Board.uid,ts:Date.now()});toast('Request sent. Admin will review it.')}catch(er){toast('Could not send request: '+((er&&er.code)||'error'))}};
+    if(!all.some(n=>norm(n)===q)&&q.length>=3){const d=mk('div','rq','➕ Not listed? Use "'+inp.value.trim()+'" as my college');
+      d.onmousedown=e=>{e.preventDefault();box.hidden=true;inp.value=inp.value.trim();noteNew();toast('Now upload your ID card and send it. Admin will add the college and verify you together.')};
       box.appendChild(d)}
     box.hidden=!box.children.length;
   };
+  const noteNew=()=>{const n=$('#newColNote');if(!n)return;const q=norm(inp.value);n.hidden=!(q.length>=3&&!allColleges().some(x=>norm(x)===q))};
+  inp.addEventListener('input',noteNew);inp.addEventListener('change',noteNew);
   inp.addEventListener('input',show);inp.addEventListener('focus',show);inp.addEventListener('blur',()=>setTimeout(()=>box.hidden=true,150));
 })();
 Board.colleges=new Map();Board.collReqs=new Map();
@@ -5296,6 +5333,7 @@ $('#vSend').onclick=async()=>{
   const msg=$('#vMsg'),col=$('#pCollege').value.trim();
   if(!Board.db||!Board.uid||!Board.canWrite){msg.textContent='Please login first to send your college ID.';return}
   if(!col){msg.textContent='Select your college first.';return}
+  if(col.length<3){msg.textContent='Write the full college name.';return}
   if(!P.name&&!P.username){msg.textContent='Save your name or username in the profile above first.';return}
   if(!idData)return;
   try{
@@ -5303,7 +5341,9 @@ $('#vSend').onclick=async()=>{
     P.college=col;store.set('profile',P);
     await Board.db.doc('verifyReq/'+Board.uid).set({name:P.name||P.username,username:P.username||'',college:col,collegeId:slug(col),img:idData,ts:Date.now()});
     P.verifySent=true;P.verifyCollege=col;store.set('profile',P);idData=null;$('#idPrev').hidden=true;$('#idFile').value='';
-    msg.textContent='College saved and ID sent. An admin will review it.';renderProfile();
+    const nw=!allColleges().some(n=>norm(n)===norm(col));
+    msg.textContent=nw?'ID sent with your new college. Admin will add the college and verify you.':'College saved and ID sent. An admin will review it.';
+    const nn=$('#newColNote');if(nn)nn.hidden=true;renderProfile();
     if(P.name)Board.submit();
   }catch(e){msg.textContent='Upload failed ('+((e&&e.code)||'error')+'). Try a smaller image.';$('#vSend').disabled=false}
 };
@@ -5408,20 +5448,20 @@ renderAdmin=(function(prev){return function(){
   const l=$('#aList'),ae=document.activeElement;
   if(l.contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;
   l.classList.remove('adm');prev();if(!Board.admin||isCollAdmin())return;
-  const S={dash:[],ana:[],ver:[],site:[],seo:[],col:[],usr:[],txt:[],mail:[],les:[],kbd:[],sub:[],pay:[],evt:[]};
+  const S={dash:[],ana:[],ver:[],site:[],seo:[],col:[],usr:[],txt:[],mail:[],les:[],kbd:[],sub:[],pay:[],evt:[],pop:[]};
   [...l.children].forEach(c=>{const h=(c.querySelector('h3')||{}).textContent||'';
     if(h.startsWith('📝'))S.txt.push(c);else if(h.startsWith('👤'))S.usr.push(c);else if(h.startsWith('🎨'))S.site.push(c);
     else if(h.startsWith('🏫')||h.includes('College logins'))S.col.push(c);
     else if(h.startsWith('🌐')){const b=c.querySelector('button');if(b&&/Page is/.test(b.textContent))b.remove();c.querySelector('h3').textContent='🗺️ Sitemap for Google';S.seo.push(c)}
     else S.ver.push(c)});
-  S.dash=[adminDash(),adminFeatures(),adminAboutBoxes()];S.les=[adminLessons()];S.kbd=[adminKeyboards()];S.sub=adminSub();S.seo=[adminPageSeo(),adminExams(),adminSEO()].concat(S.seo);S.mail=[adminMail()];S.pay=[adminPay(),adminAboutBoxes()];S.evt=[adminEvents()];
+  S.dash=[adminDash(),adminFeatures(),adminAboutBoxes()];S.les=[adminLessons()];S.kbd=[adminKeyboards()];S.sub=adminSub();S.seo=[adminPageSeo(),adminExams(),adminSEO()].concat(S.seo);S.mail=[adminMail()];S.pay=[adminPay(),adminAboutBoxes()];S.evt=[adminEvents()];S.pop=AT==='pop'?adminPopups():[];
   S.ana=(window.Ana&&AT==='ana')?[Ana.card()]:[];if(window.Ana&&AT!=='ana')Ana.stop();
   if(!S[AT])AT='dash';
-  const tabs=[['dash','📊 Dashboard'],['ana','📈 Analytics'],['ver','🪪 Verification',Board.reqs.size],['site','🎨 Site & About'],['seo','🔎 SEO'],['col','🏫 Colleges'],['usr','👤 Users'],['mail','✉️ Email'],['les','📚 Lessons'],['kbd','⌨️ Keyboards'],['sub','💳 Subscriptions'],['evt','🎁 Events'],['pay','💰 Payments'],['txt','📝 Typing texts']];
+  const tabs=[['dash','📊 Dashboard'],['ana','📈 Analytics'],['ver','🪪 Verification',Board.reqs.size],['site','🎨 Site & About'],['seo','🔎 SEO'],['col','🏫 Colleges'],['usr','👤 Users'],['mail','✉️ Email'],['les','📚 Lessons'],['kbd','⌨️ Keyboards'],['sub','💳 Subscriptions'],['evt','🎁 Events'],['pop','📣 Popups'],['pay','💰 Payments'],['txt','📝 Typing texts']];
   l.innerHTML='';const bar=mk('div','seg abar');
   tabs.forEach(([id,t,n])=>{const b=mk('button',id===AT?'on':'',t);if(n)b.appendChild(mk('span','bd',n));b.onclick=()=>{AT=id;store.set('adminTab',id);renderAdmin()};bar.appendChild(b)});
   l.appendChild(bar);S[AT].forEach(c=>l.appendChild(c));l.classList.add('adm');
-  $('#aHead').textContent=({dash:'Dashboard',ana:'Analytics',ver:'Verification',site:'Site & About',seo:'SEO',col:'Colleges',usr:'Users',mail:'Email',les:'Lessons',sub:'Subscriptions',pay:'Payments',evt:'Events',txt:'Typing texts'})[AT]||'Admin panel';const hp=$('#v-admin .head p.muted');if(hp)hp.textContent=({ana:'Kitne log online hain, kahan se aaye (IP/location), kahan se link mila, kaun si device aur kaun se pages.',evt:'Show or hide events, home popup banner, prizes and joined users.',dash:'A quick look at your site, and the switches for what visitors can see.',ver:'Check student ID cards and approve or reject them.',site:'Site name, logo, icon and the About page.',seo:'How your site appears on Google.',col:'Colleges, college logins and public college pages.',usr:'Everyone who registered. Block or unblock users.',mail:'Welcome and congratulations emails: Gmail or company SMTP.',pay:'PhonePe and Razorpay keys, and which one is active.',les:'Choose what each lesson course card says, and show or hide a course.',txt:'Add or remove the texts used in typing tests.'})[AT]||'';
+  $('#aHead').textContent=({dash:'Dashboard',ana:'Analytics',ver:'Verification',site:'Site & About',seo:'SEO',col:'Colleges',usr:'Users',mail:'Email',les:'Lessons',sub:'Subscriptions',pay:'Payments',evt:'Events',pop:'Popups',txt:'Typing texts'})[AT]||'Admin panel';const hp=$('#v-admin .head p.muted');if(hp)hp.textContent=({ana:'Kitne log online hain, kahan se aaye (IP/location), kahan se link mila, kaun si device aur kaun se pages.',evt:'Show or hide events, home popup banner, prizes and joined users.',pop:'Home-screen popups: feedback form, new game / event announcements, and the feedback people sent.',dash:'A quick look at your site, and the switches for what visitors can see.',ver:'Check student ID cards and approve or reject them.',site:'Site name, logo, icon and the About page.',seo:'How your site appears on Google.',col:'Colleges, college logins and public college pages.',usr:'Everyone who registered. Block or unblock users.',mail:'Welcome and congratulations emails: Gmail or company SMTP.',pay:'PhonePe and Razorpay keys, and which one is active.',les:'Choose what each lesson course card says, and show or hide a course.',txt:'Add or remove the texts used in typing tests.'})[AT]||'';
 }})(renderAdmin);
 applySEO();applyRoleUI();
 
@@ -7921,6 +7961,174 @@ function adminTimeFmt(){
   c.appendChild(pv);
   return c}
 (()=>{const o=adminAboutBoxes;adminAboutBoxes=function(){const f=document.createDocumentFragment();f.appendChild(adminTimeFmt());f.appendChild(o.apply(this,arguments));return f}})();
+
+/* ===== Home popups: admin "Popups" tab (feedback form + announcements: new game / event / news) ===== */
+const Pop={t0:Date.now(),fb:[],fbErr:'',
+  list(){try{const j=SITE&&SITE.popupsJson;if(this._s!==j){this._s=j;const a=JSON.parse(j||'[]');this._l=Array.isArray(a)?a:[]}}catch(e){this._l=[]}return this._l||[]},
+  key(p){return p.id+':'+(p.ver||1)},
+  seen(p){return !!(store.get('popseen',{})[this.key(p)])},
+  mark(p,v){const m=store.get('popseen',{});m[this.key(p)]=v;const ks=Object.keys(m);if(ks.length>80)ks.slice(0,ks.length-80).forEach(k=>delete m[k]);store.set('popseen',m)},
+  later(p){ss('cpop:'+this.key(p),'1');const m=store.get('poplater',{}),k=this.key(p);m[k]=(m[k]||0)+1;const ks=Object.keys(m);if(ks.length>80)ks.slice(0,ks.length-80).forEach(x=>delete m[x]);store.set('poplater',m);const mx=+p.maxLater||0;if(mx>0&&m[k]>=mx)this.mark(p,'never')},
+  async save(arr){try{await Board.db.doc('site/config').set({popupsJson:JSON.stringify(arr)},{merge:true});toast('Saved');return true}catch(e){toast('Failed: '+((e&&e.code)||'error'));return false}},
+  pick(){
+    if(view!=='type'||$('#cPop')||$('#evPop')||modalOpen())return null;
+    if(typeof T!=='undefined'&&T&&T.started&&!T.ended)return null;
+    if(Date.now()-this.t0<2500)return null;
+    if(typeof isStaff==='function'&&isStaff())return null;
+    const ok=p=>{
+      if(!p||!p.on||!p.id||(p.type!=='feedback'&&p.type!=='announce'))return false;
+      if(this.seen(p)||ss('cpop:'+this.key(p)))return false;
+      if(p.aud==='users')return !!(Board.authReady&&Board.uid);
+      if(p.aud==='guests')return !!(Board.authReady&&!Board.uid);
+      return true};
+    return this.list().filter(ok).sort((a,b)=>(b.ts||0)-(a.ts||0))[0]||null},
+  try(){const p=this.pick();if(p)this.open(p,false)},
+  go(a){
+    if(!a||!a.v)return;
+    if(a.k==='view'){show(a.v)}
+    else if(a.k==='game'){show('games');try{Games.open(a.v)}catch(e){}}
+    else if(a.k==='url'){const u=String(a.v).trim();if(/^https?:\/\//i.test(u))window.open(u,'_blank','noopener');else if(u[0]==='/')location.assign(u)}},
+  async send(p,text,nm){
+    if(!Board.db)throw new Error('offline');
+    await Board.db.collection('feedback').add({popupId:String(p.id).slice(0,40),ver:p.ver||1,title:String(p.title||'').slice(0,100),text:text,ts:Date.now(),uid:Board.uid||'',name:String(nm||'').trim().slice(0,60),username:String(P.username||'').slice(0,20),email:String(Board.email||'').slice(0,80)})},
+  close(){const e=$('#cPop');if(e)e.remove();document.removeEventListener('keydown',Pop._esc,true)},
+  open(p,pre){
+    this.close();
+    const fbk=p.type==='feedback',el=mk('div','');el.id='cPop';
+    el.innerHTML=`<div class="cpc" role="dialog" aria-modal="true" aria-label="${esc(p.title||'Message')}"><button class="cpx" type="button" aria-label="Close">✕</button><div class="cph"><span class="cpe">${esc(p.emoji||(fbk?'💬':'🎮'))}</span></div><div class="cpb"><h2>${esc(p.title||'')}</h2>${p.msg?`<p>${esc(p.msg)}</p>`:''}${fbk?`${p.askName===false?'':`<input id="cpN" maxlength="60" placeholder="Your name (optional)" autocomplete="name">`}<textarea id="cpT" maxlength="1000" rows="4" placeholder="Write your feedback here..."></textarea>${Board.uid?`<div class="cpm">Logged in as ${esc(P.username?'@'+P.username:(Board.email||'your account'))}. Your user ID is sent with this feedback.</div>`:''}<div class="cpm" id="cpM"></div>`:''}<div class="cpa"><button class="btn" type="button" id="cpGo">${fbk?'Submit feedback':esc(p.btn||'Try it now')}</button><button class="btn sec" type="button" id="cpLt">${fbk?'Give feedback later':'Maybe later'}</button></div><button class="cpnv" type="button" id="cpNv">${fbk?"I don't want to give feedback":"Don't show this again"}</button>${pre?'<div class="cpm" style="margin-top:10px">Preview only: nothing is saved.</div>':''}</div></div>`;
+    document.body.appendChild(el);
+    const done=(v)=>{if(!pre){if(v==='later')this.later(p);else this.mark(p,v)}this.close()};
+    el.querySelector('.cpx').onclick=$('#cpLt').onclick=()=>done('later');
+    el.onclick=e=>{if(e.target===el)done('later')};
+    $('#cpNv').onclick=()=>done('never');
+    Pop._esc=e=>{if(e.key==='Escape'){e.stopPropagation();done('later')}};
+    document.addEventListener('keydown',Pop._esc,true);
+    const go=$('#cpGo');
+    if(fbk){
+      const ta=$('#cpT'),m=$('#cpM'),ni=$('#cpN');if(ni)ni.value=String(P.name||'').slice(0,60);setTimeout(()=>{try{ta.focus()}catch(e){}},50);
+      go.onclick=async()=>{
+        const t=ta.value.trim();
+        if(t.length<2){m.textContent='Please write a few words first.';m.style.color='var(--err)';return}
+        if(pre){toast('Preview only');this.close();return}
+        go.disabled=true;m.textContent='Sending...';m.style.color='var(--muted)';
+        try{await this.send(p,t,ni?ni.value:(P.name||P.username||''));this.mark(p,'done');this.close();toast('Thank you for your feedback!')}
+        catch(e){go.disabled=false;m.textContent='Could not send. Check your internet and try again.';m.style.color='var(--err)'}}
+    }else{
+      setTimeout(()=>{try{go.focus()}catch(e){}},50);
+      go.onclick=()=>{if(pre){toast('Preview only');this.close();return}this.mark(p,'done');this.close();this.go(p.act)}
+    }},
+  who(x){return (x.name||'Guest')+(x.username?' @'+x.username:'')+(x.uid?' · User ID: '+x.uid:' · not logged in')+(x.email?' · '+x.email:'')},
+  fbStart(){
+    if(this.fbOn||!Board.admin||!Board.db)return;this.fbOn=true;
+    Board.db.collection('feedback').orderBy('ts','desc').limit(300).onSnapshot(x=>{this.fbErr='';this.fb=x.docs.map(d=>Object.assign({id:d.id},d.data()));if(view==='admin'&&AT==='pop')renderAdmin()},e=>{this.fbErr=(e&&e.code)||'error';if(view==='admin'&&AT==='pop')renderAdmin()})}
+};
+setInterval(()=>{try{Pop.try()}catch(e){}},3000);
+show=(p=>function(v){const r=p.apply(this,arguments);if(v==='type')setTimeout(()=>{try{Pop.try()}catch(e){}},2600);return r})(show);
+(()=>{const s=document.createElement('style');s.textContent=`#cPop{position:fixed;inset:0;z-index:56;background:rgba(10,15,30,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.cpc{position:relative;width:100%;max-width:440px;max-height:92vh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.cph{height:92px;background:linear-gradient(120deg,var(--accent),var(--margin,var(--accent)));display:flex;align-items:flex-end;justify-content:center}
+.cpe{width:76px;height:76px;border-radius:50%;background:var(--card);border:4px solid var(--card);display:flex;align-items:center;justify-content:center;font-size:38px;margin-bottom:-38px;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.cpb{padding:50px 22px 20px;text-align:center}.cpb h2{font-size:22px;margin:0 0 6px;color:var(--ink)}
+.cpb p{margin:0 0 12px;color:var(--muted);white-space:pre-wrap}
+.cpb textarea{width:100%;min-height:96px;resize:vertical;background:var(--paper);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font:inherit;text-align:left}
+.cpa{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.cpb input{width:100%;background:var(--paper);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font:inherit;text-align:left;margin-bottom:10px}
+.cpnv{display:block;margin:12px auto 0;background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px;cursor:pointer}
+.cpm{font-size:13px;min-height:18px;margin-top:6px;color:var(--muted)}
+.cpx{position:absolute;top:10px;right:12px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.28);color:#fff;font-size:16px;cursor:pointer;z-index:1}
+.fbitem{border-top:1px solid var(--border);padding:10px 0}.fbitem:first-of-type{border-top:0}.fbtxt{white-space:pre-wrap;margin:4px 0}`;document.head.appendChild(s)})();
+
+/* ---- admin: Popups tab ---- */
+const popDefs=t=>t==='feedback'?{emoji:'💬',title:'Help us improve Chiku Type',msg:'Tell us what you like, what is missing and what we should fix. It takes 30 seconds.',btn:''}:{emoji:'🎮',title:'New game is live!',msg:'Come and try it now.',btn:'Try it now'};
+const popBlank=()=>Object.assign({id:'',type:'feedback',aud:'all',askName:'yes',maxLater:'3',tk:'view',tv:'games'},popDefs('feedback'));
+let PopD=null;
+function adminPopups(){
+  Pop.fbStart();
+  if(!PopD)PopD=popBlank();const D=PopD,out=[];
+  const c=mk('div','card');
+  c.appendChild(mk('h3','',D.id?'✏️ Edit popup':'📣 New home-screen popup'));c.firstChild.style.marginBottom='4px';
+  c.appendChild(mk('p','muted','Shows on the Type (home) page, one popup at a time, after the event popup. Visitors get 3 choices: act on it, "later" (comes back next visit, until the limit you set below) or "never again". Not shown to admins and college admins.'));
+  const f=mk('div','form'),rows={};
+  const add=(name,lab,el,full)=>{const l=mk('label',full?'full':'');l.appendChild(document.createTextNode(lab));l.appendChild(el);f.appendChild(l);rows[name]=l;return el};
+  const inp=(key,max,ph)=>{const i=mk('input');i.maxLength=max;i.value=D[key]||'';if(ph)i.placeholder=ph;i.oninput=()=>{D[key]=i.value};return i};
+  const mkSel=(opts,val,fn)=>{const s=mk('select');opts.forEach(([v,t])=>{const o=mk('option','',t);o.value=v;s.appendChild(o)});s.value=val;if(s.value!==val)s.selectedIndex=0;s.onchange=fn;return s};
+  const pages=[['type','Typing test (home)'],['lessons','Lessons'],['games','Games menu'],['board','Leaderboard'],['events','Events'],['about','About']];
+  const games=GAMEDEFS.map(d=>[d.id,(GI[d.id]||'🎮')+' '+d.g.title]);
+  const typeSel=mkSel([['feedback','💬 Feedback form'],['announce','📣 Announcement (new game / event / news)']],D.type,()=>{
+    const old=popDefs(D.type);D.type=typeSel.value;const nw=popDefs(D.type);
+    if(!D.title||D.title===old.title){D.title=nw.title;titleI.value=nw.title}
+    if(!D.msg||D.msg===old.msg){D.msg=nw.msg;msgT.value=nw.msg}
+    if(!D.emoji||D.emoji===old.emoji){D.emoji=nw.emoji;emoI.value=nw.emoji}
+    if(!D.btn||D.btn===old.btn){D.btn=nw.btn;btnI.value=nw.btn}
+    vis()});
+  add('type','Popup type',typeSel,true);
+  const titleI=add('title','Title',inp('title',80),true);
+  const msgT=mk('textarea');msgT.rows=3;msgT.maxLength=300;msgT.value=D.msg||'';msgT.oninput=()=>{D.msg=msgT.value};add('msg','Message',msgT,true);
+  const emoI=add('emoji','Icon (emoji)',inp('emoji',4));
+  add('aud','Show to',mkSel([['all','Everyone'],['guests','Logged-out visitors only'],['users','Logged-in users only']],D.aud,function(){D.aud=this.value}));
+  add('ml','Stop showing after "later" clicked',mkSel([['1','1 time'],['2','2 times'],['3','3 times'],['5','5 times'],['0','Never stop (shows every visit)']],String(D.maxLater==null?'3':D.maxLater),function(){D.maxLater=this.value}));
+  add('askn','Ask visitor\'s name',mkSel([['yes','Yes (optional field)'],['no','No']],D.askName||'yes',function(){D.askName=this.value}));
+  const btnI=add('btn','Button text',inp('btn',30,'e.g. Play now'));
+  const kindS=add('tk','Button opens',mkSel([['view','A page of the site'],['game','A game'],['url','A link (https://...)']],D.tk,()=>{D.tk=kindS.value;syncTv();vis()}));
+  const pageS=add('tvp','Page',mkSel(pages,D.tv,()=>{if(D.tk==='view')D.tv=pageS.value}));
+  const gameS=add('tvg','Game',mkSel(games,D.tv,()=>{if(D.tk==='game')D.tv=gameS.value}));
+  const urlI=add('tvu','Link',inp('tvu',300,'https://example.com or /games/alphabet-rocket'));
+  urlI.value=D.tk==='url'?(D.tv||''):'';urlI.oninput=()=>{if(D.tk==='url')D.tv=urlI.value};
+  const syncTv=()=>{D.tv=D.tk==='view'?pageS.value:D.tk==='game'?gameS.value:urlI.value};
+  const vis=()=>{const a=D.type==='announce',sh=(n,on)=>{rows[n].style.display=on?'':'none'};
+    sh('askn',!a);sh('btn',a);sh('tk',a);sh('tvp',a&&D.tk==='view');sh('tvg',a&&D.tk==='game');sh('tvu',a&&D.tk==='url')};
+  vis();c.appendChild(f);
+  const cur=()=>{syncTv();const o={id:D.id||'preview',type:D.type,aud:D.aud,emoji:(D.emoji||'').trim()||(D.type==='feedback'?'💬':'🎮'),title:(D.title||'').trim().slice(0,80),msg:(D.msg||'').trim().slice(0,300),ver:1};
+    if(D.type==='announce'){o.btn=(D.btn||'').trim().slice(0,30)||'Try it now';o.act={k:D.tk,v:(D.tv||'').trim()}}else o.askName=D.askName!=='no';o.maxLater=+D.maxLater||0;return o};
+  const ra=mk('div','ractions');
+  const sv=mk('button','btn',D.id?'Save changes':'Create popup (turns ON)');
+  sv.onclick=async()=>{
+    const o=cur();if(o.title.length<2){toast('Add a title');return}
+    if(o.type==='announce'&&o.act.k==='url'&&!/^(https?:\/\/|\/)/i.test(o.act.v)){toast('Link must start with https:// or /');return}
+    if(!D.id)o.id='p'+Date.now().toString(36);
+    const arr=Pop.list().slice(),i=arr.findIndex(x=>x.id===o.id);
+    if(i>=0)arr[i]=Object.assign({},arr[i],o,{ver:arr[i].ver||1});else arr.push(Object.assign(o,{on:true,ver:1,ts:Date.now()}));
+    sv.disabled=true;const ok=await Pop.save(arr);sv.disabled=false;
+    if(ok){PopD=popBlank();renderAdmin()}};
+  const pv=mk('button','btn sec','👁️ Preview');pv.onclick=()=>{const o=cur();if(o.title.length<2){toast('Add a title');return}Pop.open(o,true)};
+  ra.append(sv,pv);
+  if(D.id){const cn=mk('button','ghost','Cancel edit');cn.onclick=()=>{PopD=popBlank();renderAdmin()};ra.appendChild(cn)}
+  c.appendChild(ra);out.push(c);
+
+  const L=mk('div','card');L.appendChild(mk('h3','','📋 Your popups'));L.firstChild.style.marginBottom='4px';
+  const list=Pop.list().slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
+  if(!list.length)L.appendChild(mk('p','note','No popup yet. Create one above.'));
+  list.forEach(p=>{
+    const r=mk('div','frow'),w=mk('div'),n=Pop.fb.filter(x=>x.popupId===p.id).length;
+    w.appendChild(mk('b','',(p.emoji||'')+' '+p.title));
+    w.appendChild(mk('p','note',[p.type==='feedback'?'Feedback form':'Announcement',({all:'Everyone',guests:'Logged-out',users:'Logged-in'})[p.aud]||'Everyone',p.on?'🟢 ON':'⚪ OFF','round '+(p.ver||1),(+p.maxLater>0?'stops after '+p.maxLater+' later':'later: unlimited'),p.type==='feedback'?n+' feedback':''].filter(Boolean).join(' · ')));
+    const ctl=mk('div','');ctl.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px';
+    const sw=mk('label','note','Active ');sw.style.cssText='display:inline-flex;gap:6px;align-items:center;margin-right:8px';
+    const b=mk('button','sw'+(p.on?' on':''));b.onclick=async()=>{b.disabled=true;const a=Pop.list().map(x=>x.id===p.id?Object.assign({},x,{on:!x.on}):x);await Pop.save(a);b.disabled=false;renderAdmin()};sw.appendChild(b);ctl.appendChild(sw);
+    const bt=(t,fn)=>{const x=mk('button','ghost',t);x.onclick=fn;ctl.appendChild(x);return x};
+    bt('Preview',()=>Pop.open(p,true));
+    bt('Edit',()=>{PopD={id:p.id,type:p.type,aud:p.aud||'all',emoji:p.emoji||'',title:p.title||'',msg:p.msg||'',btn:p.btn||'',askName:p.askName===false?'no':'yes',maxLater:String(+p.maxLater||0),tk:(p.act&&p.act.k)||'view',tv:(p.act&&p.act.v)||'games'};renderAdmin();window.scrollTo(0,0)});
+    const ag=bt('Show again to everyone',async()=>{
+      if(ag.dataset.sure!=='1'){ag.dataset.sure='1';ag.textContent='Sure? Click again';setTimeout(()=>{ag.dataset.sure='0';ag.textContent='Show again to everyone'},3000);return}
+      await Pop.save(Pop.list().map(x=>x.id===p.id?Object.assign({},x,{ver:(x.ver||1)+1,on:true}):x));renderAdmin()});
+    const dl=bt('Delete',async()=>{
+      if(dl.dataset.sure!=='1'){dl.dataset.sure='1';dl.textContent='Sure? Click again';setTimeout(()=>{dl.dataset.sure='0';dl.textContent='Delete'},3000);return}
+      await Pop.save(Pop.list().filter(x=>x.id!==p.id));renderAdmin()});
+    w.appendChild(ctl);r.appendChild(w);L.appendChild(r)});
+  L.appendChild(mk('p','note','"Show again to everyone" starts a new round: people who chose "never" or already answered will see this popup once more. Choices are remembered per device/browser.'));
+  out.push(L);
+
+  const F=mk('div','card');F.appendChild(mk('h3','','💬 Feedback received ('+Pop.fb.length+')'));F.firstChild.style.marginBottom='6px';
+  if(Pop.fbErr){F.appendChild(mk('p','note','Could not load feedback ('+Pop.fbErr+'). Add the "feedback" block from firestore-rules-popups.txt in Firebase Console > Firestore > Rules, then publish.'));}
+  else if(!Pop.fb.length)F.appendChild(mk('p','note','No feedback yet.'));
+  else{
+    const cp=mk('button','ghost','Copy all feedback');cp.onclick=()=>{const t=Pop.fb.map(x=>new Date(x.ts||0).toLocaleString()+' | '+Pop.who(x)+' | '+(x.title||'')+'\n'+x.text).join('\n\n');try{navigator.clipboard.writeText(t);toast('Copied')}catch(e){toast('Copy failed')}};F.appendChild(cp);
+    Pop.fb.forEach(x=>{const it=mk('div','fbitem');
+      it.appendChild(mk('div','note',new Date(x.ts||0).toLocaleString()+' · '+Pop.who(x)+' · '+(x.title||'')));
+      it.appendChild(mk('div','fbtxt',x.text||''));
+      const d=mk('button','ghost','Delete');d.onclick=async()=>{if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Sure?';setTimeout(()=>{d.dataset.sure='0';d.textContent='Delete'},3000);return}try{await Board.db.doc('feedback/'+x.id).delete()}catch(e){toast('Failed: '+((e&&e.code)||'error'))}};
+      it.appendChild(d);F.appendChild(it)})}
+  out.push(F);return out}
 </script>
 </body>
 </html>
