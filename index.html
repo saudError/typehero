@@ -3413,6 +3413,17 @@ const Rocket={
   stop(){this.run=false;clearInterval(this.tm)}
 };
 GAMEDEFS.push({id:'rocket',g:Rocket,d:'Type every letter from A to Z as fast as you can. Beat your best time and climb the leaderboard.',k:'rocket'});
+/* ---------- Keyboard Kingdom (alag server par hosted game, yahan iframe me chalta hai) ---------- */
+const KK_URL=location.pathname.replace(/\/(index\.html|games(\/.*)?)?$/,'')+'/keyboard-kingdom.html'; /* website root ho ya localhost ka sub-folder, dono me chalega */
+const Kingdom={
+  title:'Keyboard Kingdom',help:'A 3D fantasy typing adventure: 25-level campaign and online battles. Click inside the game before typing.',
+  init(){
+    $('#gHud').innerHTML='';
+    $('#gBody').innerHTML=KK_URL?`<iframe src="${KK_URL}" title="Keyboard Kingdom" allow="fullscreen; autoplay; clipboard-write" allowfullscreen style="display:block;width:100%;height:80vh;min-height:540px;border:0;border-radius:12px"></iframe><p style="margin-top:8px"><a href="${KK_URL}" target="_blank" rel="noopener">Open in a new tab</a></p>`:'<div class="card empty">Keyboard Kingdom is coming soon.</div>';
+  },
+  stop(){const f=$('#gBody iframe');if(f)f.remove()}
+};
+GAMEDEFS.push({id:'kingdom',g:Kingdom,d:'Explore five worlds, type to fight and battle friends online.',k:'kingdom'});
 GAMEDEFS.push({id:'room',g:Room,d:'Create a room, pick a game, and invite friends with a code. Everyone starts together and you see live scores.',k:'room'});
 
 
@@ -3538,7 +3549,7 @@ const Soon={
   }
 };
 // games menu: icons only
-const GI={car:'🏎️',star:'🚀',rain:'🌧️',race:'🏁',bomb:'💣',rocket:'🔤',room:'👥'};
+const GI={car:'🏎️',star:'🚀',rain:'🌧️',race:'🏁',bomb:'💣',rocket:'🔤',kingdom:'🏰',room:'👥'};
 Games.menu=function(){
   if(this.cur)this.cur.stop();this.cur=null;
   $('#gameMenu').hidden=false;$('#gameRun').hidden=true;
