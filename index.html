@@ -3416,10 +3416,10 @@ GAMEDEFS.push({id:'rocket',g:Rocket,d:'Type every letter from A to Z as fast as 
 /* ---------- Keyboard Kingdom (alag server par hosted game, yahan iframe me chalta hai) ---------- */
 const KK_URL=location.pathname.replace(/\/(index\.html|games(\/.*)?)?$/,'')+'/keyboard-kingdom.html'; /* website root ho ya localhost ka sub-folder, dono me chalega */
 const Kingdom={
-  title:'Keyboard Kingdom',help:'A 3D fantasy typing adventure: 25-level campaign and online battles. Click inside the game before typing.',
+  title:'Type Strike',help:'A 3D fantasy typing adventure: 25-level campaign and online battles. Click inside the game before typing.',
   init(){
     $('#gHud').innerHTML='';
-    $('#gBody').innerHTML=KK_URL?`<iframe src="${KK_URL}" title="Keyboard Kingdom" allow="fullscreen; autoplay; clipboard-write" allowfullscreen style="display:block;width:100%;height:80vh;min-height:540px;border:0;border-radius:12px"></iframe><p style="margin-top:8px"><a href="${KK_URL}" target="_blank" rel="noopener">Open in a new tab</a></p>`:'<div class="card empty">Keyboard Kingdom is coming soon.</div>';
+    $('#gBody').innerHTML=KK_URL?`<iframe src="${KK_URL}" title="Type Strike" allow="fullscreen; autoplay; clipboard-write" allowfullscreen style="display:block;width:100%;height:80vh;min-height:540px;border:0;border-radius:12px"></iframe><p style="margin-top:8px"><a href="${KK_URL}" target="_blank" rel="noopener">Open in a new tab</a></p>`:'<div class="card empty">Type Strike is coming soon.</div>';
   },
   stop(){const f=$('#gBody iframe');if(f)f.remove()}
 };
@@ -3549,13 +3549,14 @@ const Soon={
   }
 };
 // games menu: icons only
-const GI={car:'🏎️',star:'🚀',rain:'🌧️',race:'🏁',bomb:'💣',rocket:'🔤',kingdom:'🏰',room:'👥'};
+const GI={car:'🏎️',star:'🚀',rain:'🌧️',race:'🏁',bomb:'💣',rocket:'🔤',kingdom:'',room:'👥'};
 Games.menu=function(){
   if(this.cur)this.cur.stop();this.cur=null;
   $('#gameMenu').hidden=false;$('#gameRun').hidden=true;
   const c=$('#gcards');c.innerHTML='';
-  GAMEDEFS.forEach(d=>{const b=mk('button','gcard');b.innerHTML=`<span class="gi">${GI[d.id]||'🎮'}</span><h3>${esc(d.g.title)}</h3>`;b.onclick=()=>this.open(d.id);c.appendChild(b)});
-  Soon.card(c);
+  GAMEDEFS.forEach(d=>{const ts=d.id==='kingdom',b=mk('button',ts?'gcard soon':'gcard');
+    b.innerHTML=ts?'<span class="sbadge">New</span>'+Soon.logo('c')+'<h3 class="sname">'+esc(d.g.title)+'</h3><small>4 maps · type to shoot · 3D</small>':`<span class="gi">${GI[d.id]||'🎮'}</span><h3>${esc(d.g.title)}</h3>`;
+    b.onclick=()=>this.open(d.id);c.appendChild(b)});
 };
 (()=>{const o=Games.open;Games.open=function(id){o.call(this,id);$('#gTitle').textContent=(GI[id]||'')+' '+this.cur.title}})();
 (()=>{const k=Games.key;Games.key=function(e){
